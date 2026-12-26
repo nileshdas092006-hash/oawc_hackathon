@@ -1,0 +1,10 @@
+{
+  "name": "array-render",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "dependencies": {
+    "postgres": "3.4.8",
+    "ws": "8.23.3"
+  }
+}

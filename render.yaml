@@ -1,0 +1,280 @@
+{
+  "services": [
+    {
+      "type": "web",
+      "runtime": "docker",
+      "name": "array-room-nd7f2",
+      "healthCheckPath": "/healthz",
+      "plan": "free",
+      "region": "singapore",
+      "autoDeployTrigger": "off",
+      "envVars": [
+        {
+          "key": "DATABASE_URL",
+          "fromDatabase": {
+            "name": "array-ledger-nd7f2",
+            "property": "connectionString"
+          }
+        }
+      ]
+    },
+    {
+      "type": "web",
+      "runtime": "static",
+      "name": "array-disclosure-nd7f2",
+      "buildCommand": "node site.mjs 0",
+      "staticPublishPath": "./site",
+      "autoDeployTrigger": "off",
+      "headers": [
+        {
+          "path": "/*",
+          "name": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "path": "/*",
+          "name": "Referrer-Policy",
+          "value": "no-referrer"
+        },
+        {
+          "path": "/*",
+          "name": "Cross-Origin-Opener-Policy",
+          "value": "same-origin"
+        },
+        {
+          "path": "/*",
+          "name": "Cross-Origin-Embedder-Policy",
+          "value": "require-corp"
+        },
+        {
+          "path": "/*",
+          "name": "Cross-Origin-Resource-Policy",
+          "value": "same-origin"
+        },
+        {
+          "path": "/*",
+          "name": "Content-Security-Policy",
+          "value": "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self' wss://array-room-nd7f2.onrender.com/join https://array-room-nd7f2.onrender.com/bulletins/ https://array-room-nd7f2.onrender.com/bulletins; worker-src 'self' blob:; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+        },
+        {
+          "path": "/agent-manifest.json",
+          "name": "Access-Control-Allow-Origin",
+          "value": "https://array-room-nd7f2.onrender.com"
+        },
+        {
+          "path": "/*.network.json",
+          "name": "Access-Control-Allow-Origin",
+          "value": "https://array-room-nd7f2.onrender.com"
+        }
+      ]
+    },
+    {
+      "type": "web",
+      "runtime": "static",
+      "name": "array-bank-a-nd7f2",
+      "buildCommand": "node site.mjs 1",
+      "staticPublishPath": "./site",
+      "autoDeployTrigger": "off",
+      "headers": [
+        {
+          "path": "/*",
+          "name": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "path": "/*",
+          "name": "Referrer-Policy",
+          "value": "no-referrer"
+        },
+        {
+          "path": "/*",
+          "name": "Cross-Origin-Opener-Policy",
+          "value": "same-origin"
+        },
+        {
+          "path": "/*",
+          "name": "Cross-Origin-Embedder-Policy",
+          "value": "require-corp"
+        },
+        {
+          "path": "/*",
+          "name": "Cross-Origin-Resource-Policy",
+          "value": "same-origin"
+        },
+        {
+          "path": "/*",
+          "name": "Content-Security-Policy",
+          "value": "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self' wss://array-room-nd7f2.onrender.com/join https://array-room-nd7f2.onrender.com/bulletins/; worker-src 'self' blob:; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+        },
+        {
+          "path": "/agent-manifest.json",
+          "name": "Access-Control-Allow-Origin",
+          "value": "https://array-room-nd7f2.onrender.com"
+        },
+        {
+          "path": "/*.network.json",
+          "name": "Access-Control-Allow-Origin",
+          "value": "https://array-room-nd7f2.onrender.com"
+        }
+      ]
+    },
+    {
+      "type": "web",
+      "runtime": "static",
+      "name": "array-fund-c-nd7f2",
+      "buildCommand": "node site.mjs 2",
+      "staticPublishPath": "./site",
+      "autoDeployTrigger": "off",
+      "headers": [
+        {
+          "path": "/*",
+          "name": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "path": "/*",
+          "name": "Referrer-Policy",
+          "value": "no-referrer"
+        },
+        {
+          "path": "/*",
+          "name": "Cross-Origin-Opener-Policy",
+          "value": "same-origin"
+        },
+        {
+          "path": "/*",
+          "name": "Cross-Origin-Embedder-Policy",
+          "value": "require-corp"
+        },
+        {
+          "path": "/*",
+          "name": "Cross-Origin-Resource-Policy",
+          "value": "same-origin"
+        },
+        {
+          "path": "/*",
+          "name": "Content-Security-Policy",
+          "value": "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self' wss://array-room-nd7f2.onrender.com/join https://array-room-nd7f2.onrender.com/bulletins/; worker-src 'self' blob:; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+        },
+        {
+          "path": "/agent-manifest.json",
+          "name": "Access-Control-Allow-Origin",
+          "value": "https://array-room-nd7f2.onrender.com"
+        },
+        {
+          "path": "/*.network.json",
+          "name": "Access-Control-Allow-Origin",
+          "value": "https://array-room-nd7f2.onrender.com"
+        }
+      ]
+    },
+    {
+      "type": "web",
+      "runtime": "static",
+      "name": "array-bank-b-nd7f2",
+      "buildCommand": "node site.mjs 3",
+      "staticPublishPath": "./site",
+      "autoDeployTrigger": "off",
+      "headers": [
+        {
+          "path": "/*",
+          "name": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "path": "/*",
+          "name": "Referrer-Policy",
+          "value": "no-referrer"
+        },
+        {
+          "path": "/*",
+          "name": "Cross-Origin-Opener-Policy",
+          "value": "same-origin"
+        },
+        {
+          "path": "/*",
+          "name": "Cross-Origin-Embedder-Policy",
+          "value": "require-corp"
+        },
+        {
+          "path": "/*",
+          "name": "Cross-Origin-Resource-Policy",
+          "value": "same-origin"
+        },
+        {
+          "path": "/*",
+          "name": "Content-Security-Policy",
+          "value": "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self' wss://array-room-nd7f2.onrender.com/join https://array-room-nd7f2.onrender.com/bulletins/; worker-src 'self' blob:; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+        },
+        {
+          "path": "/agent-manifest.json",
+          "name": "Access-Control-Allow-Origin",
+          "value": "https://array-room-nd7f2.onrender.com"
+        },
+        {
+          "path": "/*.network.json",
+          "name": "Access-Control-Allow-Origin",
+          "value": "https://array-room-nd7f2.onrender.com"
+        }
+      ]
+    },
+    {
+      "type": "web",
+      "runtime": "static",
+      "name": "array-fund-d-nd7f2",
+      "buildCommand": "node site.mjs 4",
+      "staticPublishPath": "./site",
+      "autoDeployTrigger": "off",
+      "headers": [
+        {
+          "path": "/*",
+          "name": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "path": "/*",
+          "name": "Referrer-Policy",
+          "value": "no-referrer"
+        },
+        {
+          "path": "/*",
+          "name": "Cross-Origin-Opener-Policy",
+          "value": "same-origin"
+        },
+        {
+          "path": "/*",
+          "name": "Cross-Origin-Embedder-Policy",
+          "value": "require-corp"
+        },
+        {
+          "path": "/*",
+          "name": "Cross-Origin-Resource-Policy",
+          "value": "same-origin"
+        },
+        {
+          "path": "/*",
+          "name": "Content-Security-Policy",
+          "value": "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self' wss://array-room-nd7f2.onrender.com/join https://array-room-nd7f2.onrender.com/bulletins/; worker-src 'self' blob:; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+        },
+        {
+          "path": "/agent-manifest.json",
+          "name": "Access-Control-Allow-Origin",
+          "value": "https://array-room-nd7f2.onrender.com"
+        },
+        {
+          "path": "/*.network.json",
+          "name": "Access-Control-Allow-Origin",
+          "value": "https://array-room-nd7f2.onrender.com"
+        }
+      ]
+    }
+  ],
+  "databases": [
+    {
+      "name": "array-ledger-nd7f2",
+      "plan": "free",
+      "region": "singapore",
+      "ipAllowList": []
+    }
+  ]
+}
