@@ -1,7 +1,8 @@
 {
+  "issuer.mjs": "045ed6805d6d11584d750aebb33a854e07cfbcac363e220d9c6fbe7ad9dc9f1f",
   "organizer.js": "730d03a2a6b21c04f15ef0c8bfbda8ed12027524a7e1c50cf6638adb1dc2a3ee",
   "package-lock.json": "f5a75a35ea650d798f95798833aafd5b6a6c151a8cf11eb2e6a86b173363a020",
-  "server.mjs": "065bf518600b4f0f8c299442ddd86380865415147e0b086380009cb3d90aff60",
+  "server.mjs": "bd0b66fbd732f88f3cd7deae43d61bf621d2ddbea7c1ff93d29440c2762c96d5",
   "verification.mjs": "8381dcead66b6b9144f655f31a7094dcacc3f2da92c159b3629e48905a9bfb55",
   "assets/dual-calendar.wasm": "9ea571b4edfc105f4eb3a5b92e5bc55fa29c100424f3a9c725b933fdaa640deb",
   "assets/dual-calendar.zkey": "e9fda179958399242288b85c3aa355a9e8ee2debb988b05ba911b837c422aa84",
@@ -14,7 +15,7 @@
   "assets/wasm_exec.js": "0c949f4996f9a89698e4b5c586de32249c3b69b7baadb64d220073cc04acba14",
   "assets/z3-built.js": "e80399eaa0b0c83259b07c36fd49151ab543f0847fe6d668ccdec90cc1112b6e",
   "assets/z3-built.wasm": "b3c9cf615f5e20101572fcd865e6e25f10a2b1194966a32a7d2231789d7ba1b0",
-  "private/anon.py": "cd0929064f3687e3d9ca2a2c676275b378cf1c1ebe8ad8e80b2ef4bec9d67633",
+  "private/anon.py": "685ce4e1cddf6cc2df93182fb3f9b3b8387418614982198deba7107bf1b680cf",
   "web/agent.js": "f6dd9643855c1e6824675e0fc5455928c15ec40563a9a9a3718354ea9b40b0e9",
   "web/alma.jpg": "78fb38c9955bf0bf2c1c26615aa294f626e9f0a15ed3055f40cdc4b3abef2bbd",
   "web/catalog.js": "4c7babac736056cfed195c3e7ac3dd458c7a57eae377557f2db81f1f5305aaa2",

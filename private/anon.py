@@ -67,20 +67,18 @@ def check(entries,containers=None):
             if verify(Presentation.load(bad),'other',binding): raise ValueError('raw substitution')
     return entries
 
-if '--stage55' in sys.argv:
-    entries=json.load(sys.stdin)
+def admit(entries):
     if not 3<=len(entries)<=5: raise ValueError()
     for i,(role,binding) in enumerate(entries):
         if role!=['Disclosure','Bank A','Fund C','Bank B','Fund D'][i] or not re.fullmatch(r'[a-f0-9]{64}',binding): raise ValueError()
         if not verify(present(role,binding,None),role,binding): raise ValueError()
-    print(json.dumps(entries))
-elif '--test' in sys.argv:
-    print('Verified roles, hidden staff, freshness and substitution',len(check([[r,secrets.token_hex(32)] for r in ['bank-a','disclosure','fund-c']])))
-else:
-    packet=json.load(sys.stdin)
-    if '--device' in sys.argv:
-        if not packet.get('containers'):raise ValueError()
-        print(json.dumps(check(packet['entries'],packet['containers'])))
-    else:
-        print(json.dumps(check(packet)))
+    return entries
 
+if '--issuer' in sys.argv:
+    for line in sys.stdin:
+        packet=json.loads(line)
+        try:
+            result=admit(packet['entries'])
+        except Exception:
+            result=None
+        print(json.dumps(dict(id=packet['id'],result=result)),flush=True)

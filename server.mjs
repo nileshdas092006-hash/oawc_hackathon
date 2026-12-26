@@ -1,5 +1,6 @@
+import {authorizeRoom} from './issuer.mjs'
 import {origins,catalog} from './web/catalog.js'
-import {issue,keys,verifyRenewal,verifyRelease,authorizeRoom} from './verification.mjs'
+import {issue,keys,verifyRenewal,verifyRelease} from './verification.mjs'
 import {createServer} from 'node:http'
 import {readFileSync,readdirSync} from 'node:fs'
 import {createHash} from 'node:crypto'
