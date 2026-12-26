@@ -2,7 +2,7 @@ import {Engine} from './runtime/engine.js'
 import {install} from './site-actions.js'
 import {check} from './schema.js'
 import {catalog} from './catalog.js'
-const commands={ 'Case setup':['make'],
+const commands={ 'Computing private intersection':['extend'],'Verifying private test evidence':['extend'], 'Case setup':['make'],
  'Review rules':['endorse','amend'],'Confirm key release':['unlock'],'Private assessment':['prepare'],
  'Confirm private input':['compare'],'Date review':['yes','no'],'Date agreed · release locked':['test'],
  'Review public advisory':['authorize','deny'],'Retry signed publication':['retry']}

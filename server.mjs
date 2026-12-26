@@ -147,7 +147,7 @@ wss.on('connection',(ws,slot)=>{
        if(requests.every(Boolean)){
          room.renewing=true
          
-         const round=room.accessRound===1?2:1
+         const round=(room.accessRound||0)+1
          const bound=requests.map(r=>{
            if(typeof r.scope!=='string'||!/^[0-9a-f]{64}$/.test(r.scope))throw Error()
            return {...r,scope:hash(JSON.stringify(['array/access/v2',round,r.scope]))}
@@ -156,7 +156,7 @@ wss.on('connection',(ws,slot)=>{
          const credential=await issue(issuer,room.id,room.list,authorizeRoom)
          if(rooms.get(room.id)!==room||Date.now()>=room.expires||credential.issued<=room.credential.issued)throw Error()
          room.accessRound=round
-         room.renewed=round===2
+         room.renewed=round===(room.list.length>=4?4:2)
          for(const s of room.slots.values())delete s.renew
          room.renewing=false
          room.credential=credential

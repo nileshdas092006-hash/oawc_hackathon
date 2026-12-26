@@ -8,7 +8,7 @@ const policy=()=>rules({start:el('start').valueAsNumber,end:el('end').valueAsNum
 import {init,halt,update} from './flow.js'
 let worker,record,guard
 const message=text=>el('status').textContent=text
-function stop(){
+function stop(){show('continuation',false);
  transport?.close();guard=null;if(!halt())return
  worker?.terminate()
  for(const id of ['patchPanel','releasePanel','retry','unlock','entry','consent','final','review','roster','guidelines'])show(id,false)
@@ -23,6 +23,12 @@ function action(id,fn){
 }
 function render(d){
  if(d.stopped)return stop()
+ if(Number.isInteger(d.checkpointDay)){
+  el('purpose').textContent=(d.checkpointDay?'Reconfirm Day '+d.checkpointDay+' for readiness checks. This does not publish the notice.':'Keep comparing the same private schedules. This does not approve a date.')+' Every desk must agree before access expires.'
+  show('continuation',true)
+  el('extend').focus()
+  return
+ }
  update(d)
  if(d.renewed)el('expiry').textContent='Renewed until '+new Date(d.renewed).toLocaleTimeString()
  message(d.invalid?'Invalid policy. Enter at least five eligible days.':d.status)
@@ -72,6 +78,8 @@ else{
    worker.postMessage({...data,action:'join'})
    document.addEventListener('freeze',stop)
    addEventListener('pagehide',stop)
+   action('extend',()=>{show('continuation',false);worker.postMessage({action:'extend'})})
+   el('leave').onclick=e=>{if(e.isTrusted)stop()}
    action('amend',()=>worker.postMessage({action:'amend',policy:policy()}))
    action('endorse',()=>{check(el('verified').checked&&JSON.stringify(policy())===JSON.stringify(record.policy));worker.postMessage({action:'endorse'})})
    action('unlock',()=>worker.postMessage({action:'unlock'}))
