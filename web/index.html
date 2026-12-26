@@ -21,11 +21,12 @@
 <div id="status" role="status"></div><p id="error" role="alert"></p>
 <div class="layout">
 <div class="stack">
+<section id="contact" class="card stack" hidden><h2>Review connections</h2><p id="joinText"></p><button class="primary" id="joinDesk">Allow this session and join →</button><button class="secondary" id="cancelDesk">Decline</button></section>
 <section id="create" class="card stack" hidden>
 <label>Exercise<select id="example"><option value="DD-001">DD-001 · Log4Shell</option><option value="DD-002">DD-002 · Library update</option><option value="custom">Custom fictional case</option></select></label>
 <label id="custom" hidden>Public case ID<input id="caseId" maxlength="32" autocomplete="off" placeholder="DEMO-123"><small>3–32 uppercase letters, digits or hyphens. Do not enter confidential details.</small></label>
 <label>Participants, including Disclosure<select id="size"><option value="3">3 · Recommended walkthrough</option><option value="4">4 · Extended room</option><option value="5">5 · Longer computation</option></select></label>
-<div id="mode" class="note"></div></section>
+<label class="consent"><input type="checkbox" id="direct">Use direct encrypted channels for desks on this computer (recommended for this demo)</label><small>Use only on one trusted computer. Local connectivity may reveal network details to participants. Remote relay mode can exceed the four-minute limit.</small><div id="mode" class="note"></div></section>
 <section id="guidelines" class="card stack" hidden>
 <h2>Shared disclosure window</h2><p class="sub">Choose the earliest day everyone can accept. Day 1 is 14 December 2026 UTC. Allow at least five days.</p>
 <div class="choice"><label>First day<input id="start" type="number" min="1" max="86" value="1"></label><label>Deadline<input id="end" type="number" min="5" max="90" value="90"></label></div>

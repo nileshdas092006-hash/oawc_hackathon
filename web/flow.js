@@ -2,6 +2,7 @@ import {el,show,make,noticeView,guideFor} from './common.js'
 import {roles} from './schema.js'
 const steps=['Shared rules','Key contributions','Private schedules','Secure comparison','Date approval','Readiness checks','Publication approval','Result']
 const phases={
+ 'Connecting local desks':[1,'Connecting local desks','Keep all desks on this computer open. Each desk checks its encrypted connections.'],
  'Waiting for participants':[0,'Waiting for everyone to join','Open each invitation once. Keep every desk open.'],
  'Review rules':[0,'Check the group and its rules','Compare codes before signing. A change sends new rules to everyone.','guidelines'],
  'Waiting for all rule signatures':[0,'Collecting signatures','Each desk must approve the same window.'],

@@ -9,7 +9,7 @@ import {catalog} from './catalog.js'
 async function discover(i){
  const profile=catalog(location.origin,i)
  async function match(path,expected){
-   const response=await fetch(profile.origin+path,{credentials:'omit',redirect:'error',cache:'no-store',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(8000)})
+   const response=await fetch(profile.origin+path,{credentials:'omit',redirect:'error',cache:'no-store',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(30000)})
    check(response.ok&&response.headers.get('content-type')?.split(';')[0]==='application/json')
    // Compare only pinned public data. Never import peer-provided JavaScript or follow a URL from a manifest.
    check(await response.text()===JSON.stringify(expected))
@@ -62,7 +62,8 @@ function setup(){
  el('list').textContent=roles.slice(0,n).join('  ·  ')
  el('numbers').textContent=n+' desks  /  '+n*(n-1)/2+' pairs'
  el('estimate').textContent='Each extra desk adds encrypted exchanges. Start with three for the quickest walkthrough.'
- el('mode').textContent=auto?'A separate Chrome window will open for each desk. Keep all windows open until publication.':'Open each invitation in its own tab or send it privately to the intended participant. Other devices need reachable, trusted HTTPS addresses.'
+ el('mode').textContent='Creating invitations allows two public profile checks at each selected origin. No schedules are sent.\n'+Array.from({length:n},(_,i)=>catalog(location.origin,i).origin).join('\n')
+ el('make').textContent='Allow profile checks and create invitations →'
 }
 el('example').onchange=el('size').onchange=setup
 let guard
@@ -75,7 +76,7 @@ let guard
   message('Choose a unique ID of 3–32 letters, digits or hyphens. Start with a letter or digit.')
   el('make').disabled=false;return
  }
- const m=valid({root:location.origin,room:nonce(),caseId:el('example').value==='custom'?custom:el('example').value,n,policy:policy(),until:Date.now()+900000})
+ const m=valid({root:location.origin,direct:el("direct").checked,room:nonce(),caseId:el('example').value==='custom'?custom:el('example').value,n,policy:policy(),until:Date.now()+900000})
  for(const id of ['example','caseId','size','start','end'])el(id).disabled=true
  message('Checking every agent profile…')
  const origins=await Promise.all(Array.from({length:n},(_,i)=>discover(i)))
