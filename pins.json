@@ -1,8 +1,8 @@
 {
   "organizer.js": "bc566f4f763dbf3477c100ab2ed92e3ec8875879c22b46bf9ce35e9c54d3082f",
-  "package-lock.json": "b85f2fe49d1346c49ae69c1ca2827f77fa35eb3872861fb5fb61697643bab161",
+  "package-lock.json": "f5a75a35ea650d798f95798833aafd5b6a6c151a8cf11eb2e6a86b173363a020",
   "server.mjs": "065bf518600b4f0f8c299442ddd86380865415147e0b086380009cb3d90aff60",
-  "verification.mjs": "947e6dedbc48fe89ea23d7bb863bd8033241c4593951132f280eea31cdbd7aa6",
+  "verification.mjs": "8381dcead66b6b9144f655f31a7094dcacc3f2da92c159b3629e48905a9bfb55",
   "assets/dual-calendar.wasm": "9ea571b4edfc105f4eb3a5b92e5bc55fa29c100424f3a9c725b933fdaa640deb",
   "assets/dual-calendar.zkey": "e9fda179958399242288b85c3aa355a9e8ee2debb988b05ba911b837c422aa84",
   "assets/party.js": "e6f3be5770828f4d1def99b7ba7aae4b0e238a55c06fbf0c33f8c898223d0966",

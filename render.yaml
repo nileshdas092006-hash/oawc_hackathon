@@ -21,6 +21,12 @@
     {
       "type": "web",
       "runtime": "static",
+      "envVars": [
+        {
+          "key": "SKIP_INSTALL_DEPS",
+          "value": "true"
+        }
+      ],
       "name": "array-disclosure-nd7f2",
       "buildCommand": "node site.mjs 0",
       "staticPublishPath": "./site",
@@ -71,6 +77,12 @@
     {
       "type": "web",
       "runtime": "static",
+      "envVars": [
+        {
+          "key": "SKIP_INSTALL_DEPS",
+          "value": "true"
+        }
+      ],
       "name": "array-bank-a-nd7f2",
       "buildCommand": "node site.mjs 1",
       "staticPublishPath": "./site",
@@ -121,6 +133,12 @@
     {
       "type": "web",
       "runtime": "static",
+      "envVars": [
+        {
+          "key": "SKIP_INSTALL_DEPS",
+          "value": "true"
+        }
+      ],
       "name": "array-fund-c-nd7f2",
       "buildCommand": "node site.mjs 2",
       "staticPublishPath": "./site",
@@ -171,6 +189,12 @@
     {
       "type": "web",
       "runtime": "static",
+      "envVars": [
+        {
+          "key": "SKIP_INSTALL_DEPS",
+          "value": "true"
+        }
+      ],
       "name": "array-bank-b-nd7f2",
       "buildCommand": "node site.mjs 3",
       "staticPublishPath": "./site",
@@ -221,6 +245,12 @@
     {
       "type": "web",
       "runtime": "static",
+      "envVars": [
+        {
+          "key": "SKIP_INSTALL_DEPS",
+          "value": "true"
+        }
+      ],
       "name": "array-fund-d-nd7f2",
       "buildCommand": "node site.mjs 4",
       "staticPublishPath": "./site",
