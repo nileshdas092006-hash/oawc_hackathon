@@ -241,7 +241,7 @@ export class Engine {
   }
 
   async _compile(base, manifest, entry, { isTop = false } = {}) {
-    if (entry.hocon !== "./"+entry.name+".network.json" || !["bank","fund","disclosure"].includes(entry.name)) throw Error("Unexpected network file");
+    if (entry.hocon !== "./"+entry.name+".network.json" || !(location.origin==='https://array-room-nd7f2.onrender.com'?['organizer']:['bank','fund','disclosure']).includes(entry.name)) throw Error("Unexpected network file");
     const hoconUrl = resolveUrl(base, entry.hocon);
     const text = await fetchText(hoconUrl);
     const config = parseHocon(text);
