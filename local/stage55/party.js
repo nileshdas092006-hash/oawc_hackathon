@@ -8,7 +8,7 @@ import releaseKey from '../private/public/release-vk.json'
 let checkpoint='initial',patchQueues
 let expiryTimer,acceptRenewal
 let enrollment,agreement,dates,body,receipt
-import {verifyRoom,renewal} from './membership.js'
+import {verifyReceivedRoom as verifyRoom,renewal} from './membership.js'
 import {reserveCase} from './budget.js'
 import {holder} from '../private/credentials.js'
 import {combine,contribution} from '../private/book.js'

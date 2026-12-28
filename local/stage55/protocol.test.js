@@ -57,7 +57,7 @@ for(const n of [3,4,5]){
  })
 }
 
-import {issue,keys,verifyRoom} from './membership.js'
+import {issue,keys,verifyRoom,verifyReceivedRoom} from './membership.js'
 test('Membership binds the ordered keys, room, temporary issuer and lifetime',async()=>{
  const authority=await keys()
  const pub=await crypto.subtle.exportKey('jwk',authority.publicKey)
@@ -71,6 +71,16 @@ test('Membership binds the ordered keys, room, temporary issuer and lifetime',as
    const list=all.slice(0,n),room=nonce()
    const credential=await issue(authority,room,list,async a=>a)
    await verifyRoom(pub,room,list,credential)
+   await assert.rejects(verifyRoom(pub,room,list,credential,credential.issued-1))
+   await assert.rejects(verifyReceivedRoom(pub,room,list,{...credential,issued:Date.now()+60000}))
+   const clock=Date.now
+   try{
+     const first=clock()
+     Date.now=()=>credential.issued-40+(clock()-first)
+     assert.equal(await verifyReceivedRoom(pub,room,list,credential),credential.issued+240000)
+     assert(Date.now()>=credential.issued)
+     await assert.rejects(verifyReceivedRoom(wrong,room,list,credential))
+   }finally{Date.now=clock}
    await assert.rejects(verifyRoom(wrong,room,list,credential))
    await assert.rejects(verifyRoom(pub,nonce(),list,credential))
    await assert.rejects(verifyRoom(pub,room,list.slice().reverse(),credential))

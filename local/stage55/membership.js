@@ -52,3 +52,14 @@ export async function verifyRenewal(room,issuer,requests,now=Date.now()){
    check(await crypto.subtle.verify(sig,pub,Uint8Array.from(atob(r.signature),c=>c.charCodeAt(0)),bytes(renewal(id,i,prior,scope))))
  }
 }
+
+// Never admit a future credential. Allow a short clock difference at delivery
+// by waiting for validFrom, then apply the ordinary checks at actual local time.
+export async function verifyReceivedRoom(issuer,room,list,credential){
+ const delta=credential.issued-Date.now()
+ check(Number.isSafeInteger(credential.issued)&&delta<=2000)
+ if(delta>0)await new Promise(resolve=>setTimeout(resolve,delta+5))
+ const until=await verifyRoom(issuer,room,list,credential)
+ check(Date.now()<until)
+ return until
+}

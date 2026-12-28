@@ -43,7 +43,7 @@ async function test(size){
      const b=size==='freeze'&&i===n-1?await nativeChrome(chromium,args):await chromium.launch({channel:'chrome',headless:!live,args})
      browsers.push(b)
      const page=size==='freeze'&&i===n-1?b.contexts()[0].pages()[0]:await (await b.newContext()).newPage()
-     await require('./asset-cache.cjs')(page.context(),origins);page.setDefaultTimeout(440000);page.on('response',r=>{if(r.status()>=400)console.log('response',i,r.status(),new URL(r.url()).pathname.slice(0,34))});page.on('websocket',ws=>{if(ws.url()!==origin.replace('https:','wss:')+'/join')bad.push('socket');ws.on('framereceived',r=>bytes+=r.payload.length)})
+     await require('./asset-cache.cjs')(page.context(),origins);page.setDefaultTimeout(440000);page.on('response',r=>{if(r.status()>=400)console.log('response',i,r.status(),new URL(r.url()).pathname.slice(0,34))});page.on('websocket',ws=>{if(ws.url()!==origin.replace('https:','wss:')+'/join')bad.push('socket');ws.on('framereceived',r=>{bytes+=r.payload.length;if(typeof r.payload==='string'){const j=JSON.parse(r.payload);const t=(j.renewed||j.credential)?.issued;if(t)console.log('credential age ms',i,Date.now()-t)}})})
      page.on('console',m=>{if(i===0&&/^Timing [A-Za-z]+ [0-9]+$/.test(m.text()))console.log(n,m.text())})
      page.on('request',r=>{if(i===-1&&r.method()==='GET'&&origins.slice(0,n).includes(new URL(r.url()).origin)&&/^\/(agent-manifest|(?:bank|fund|disclosure)\.network)\.json$/.test(new URL(r.url()).pathname)){discovered.push(r.url());return}
      if(!r.url().startsWith(origin+'/bulletins')&&!r.url().startsWith(new URL(link).origin+'/')&&!r.url().startsWith('blob:'))bad.push('network')})
@@ -128,7 +128,7 @@ async function test(size){
    async function renew(patch){
     if(n<4)return
     await all(async p=>{
-     await p.waitForSelector('#extend:visible',{timeout:216000})
+     await p.waitForFunction(()=>!document.querySelector('#continuation').hidden||document.querySelector('#status').textContent.includes('Room stopped'),null,{timeout:216000});assert(await p.isVisible('#extend'))
      const prior=await p.innerText('#expiry')
      assert.match(await p.innerText('#purpose'),patch?/Reconfirm Day/:/same private schedules/)
      await p.click('#extend')
@@ -201,6 +201,7 @@ async function test(size){
    if(size==='3')await shot(pages[1],'Bank A changes the deadline to Day 85. Check revision 2 on every desk.',3500)
    for(const p of pages)await p.check('#verified')
    for(const p of pages.slice(1))await p.click('#endorse')
+   await pages[1].waitForSelector('#actionNote:text("'+(n-1)+' of '+n+' responses")',{timeout:30000});console.log('Verified live response counter',n)
    assert(await pages[0].isHidden('#entry'))
    await pages[0].click('#endorse');await wait('Confirm key release')
    for(const p of pages.slice(1))await p.click('#unlock')
@@ -258,6 +259,7 @@ async function test(size){
    const preview=await pages[0].innerText('#preview')
    await all(async p=>assert.equal(await p.innerText('#preview'),preview))
    for(const p of pages.slice(0,-1))await p.click('#authorize')
+   await pages[0].waitForSelector('#actionNote:text("'+(n-1)+' of '+n+' responses")',{timeout:30000});console.log('Verified live response counter',n)
    await pages[0].waitForSelector('#status:text("Waiting for release signatures")')
    assert(await pages[0].isHidden('#publicLink'))
    await pages.at(-1).click(size==='deny'?'#deny':'#authorize')
