@@ -8,8 +8,6 @@ try{
 const p=await b.newPage()
 p.setDefaultTimeout(12000)
 let count=0,cloud=0,corrupt=false
-p.on('pageerror',e=>console.log('page error',e.message.slice(0,120)))
-p.on('console',m=>console.log(m.type(),m.text().slice(0,160)))
 await p.route('**/*',async route=>{
  const u=new URL(route.request().url()),name=u.pathname.slice(1)||'index.html'
  if(u.origin===peer){count++;if(corrupt)return route.fulfill({json:{},headers:{'Access-Control-Allow-Origin':'*'}})
@@ -17,9 +15,7 @@ await p.route('**/*',async route=>{
  return route.fulfill({json:files('policy')[name],headers:{'Access-Control-Allow-Origin':'*'}})}
  if(u.origin!==host){cloud++;return route.abort()}
  if(live)return route.continue()
- const path=base+(name.startsWith('runtime/')||name==='alma.jpg'?'out/':'')+name
- if(name.endsWith('.json'))return route.fulfill({json:files('guide')[name]})
- if(name==='app.js')return route.fulfill({contentType:'application/javascript',body:fs.readFileSync(path,'utf8').replace('}catch{if(active===turn)','}catch(e){console.error(e.stack);if(active===turn)').replace('const seen=','console.log(names.join(","));const seen=')})
+ const path=base+'out/guide/'+name
  return route.fulfill({path,headers:name==='index.html'?{'Content-Security-Policy':JSON.parse(fs.readFileSync(base+'render.yaml')).services[1].headers[0].value}:{}})
 })
 await p.goto(host,{timeout:50000})
@@ -33,6 +29,10 @@ for(const action of ['decline','allow','tamper']){
  console.log(action,count,await p.innerText('#events'),await p.innerText('#response'))
  if(action==='decline')assert.equal(count,0)
  assert.equal(await p.isVisible('#finding'),action==='allow')
+ if(action==='allow'){
+  assert.equal(count,3)
+  assert.match(await p.innerText('#finding'),/15 days/)
+ }
 }
 assert.equal(cloud,0)
 await p.fill('#question','SYNTHETIC');await p.fill('#key','dummy-test');await p.click('#use')
@@ -40,4 +40,3 @@ assert.equal(await p.inputValue('#question'),'');assert.equal(await p.inputValue
 await p.click('#reset');assert.equal(cloud,0)
 console.log('PASS')
 }finally{await b.close()}
-
