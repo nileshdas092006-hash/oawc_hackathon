@@ -1,4 +1,4 @@
-export const peer='https://array-policy-nd7f2.onrender.com'
+export const peer='https://array-policy-nd7f2-63l7.onrender.com'
 export const router='https://api.otari.ai/api/v1'
 export const policy='Bank A requires security lead approval. Fund C requires vendor testing through day 60.'
 export const facts='DD-001 is a fictional Log4Shell exercise based on CVE-2021-44228. The maintainer requests disclosure on day 45 and requires patch verification. Dates are relative to the exercise start.'

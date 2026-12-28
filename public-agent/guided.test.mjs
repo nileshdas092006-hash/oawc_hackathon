@@ -2,7 +2,7 @@ import {chromium} from 'playwright'
 import fs from 'node:fs'
 import assert from 'node:assert/strict'
 import {peer,files} from './profiles.mjs'
-const base='./',host='https://array-guide-nd7f2.onrender.com',live=process.argv.includes('--live')
+const base='./',host='https://array-guide-nd7f2-63l7.onrender.com',live=process.argv.includes('--live')
 const b=await chromium.launch({channel:'chrome',chromiumSandbox:true})
 try{
 const p=await b.newPage()
