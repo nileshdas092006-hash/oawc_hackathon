@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Array · Disclosure Desk</title><link rel="stylesheet" href="/style.css"><script type="module" src="/ui.js"></script></head>
+<body>
+<header>
+<div class="brand"><svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><ellipse cx="18" cy="18" rx="16" ry="7" transform="rotate(-40 18 18)"/><ellipse cx="18" cy="18" rx="16" ry="7" transform="rotate(40 18 18)"/><circle cx="18" cy="18" r="2.6" fill="currentColor"/><circle cx="29" cy="8" r="2" fill="currentColor"/></svg>Array</div>
+<div class="line"><a id="caseHelp" href="/guide.html#DD-001" target="_blank" rel="noopener noreferrer">Understand Log4Shell ↗</a><span class="pill" id="role">Fictional exercise</span></div>
+</header>
+<main>
+<noscript>Enable JavaScript to run the local agent and private coordination tools.</noscript>
+<div id="landing" class="hero" hidden>
+<div class="eyebrow">Coordinated vulnerability disclosure</div>
+<h1>Independent desks.<br><span class="blue">One shared decision.</span></h1>
+<p>Agree on a disclosure date while each organization keeps its own schedule private.</p>
+<div class="buttons"><button class="primary" id="begin">Create a case　→</button><button id="tour" class="secondary">Explore the workflow</button></div>
+<div id="walk" class="note" hidden>Choose a case and open one desk for each participant. Agree on rules, compare private schedules, vote on a date and test readiness. Everyone must approve the final notice before it becomes public.</div>
+</div>
+<div id="workspace" hidden>
+<div class="intro"><div class="row"><span class="eyebrow" id="eyebrow">01　/　Case setup</span><span id="countdown" class="mono"></span></div>
+<h1 id="title">What would you like to test?</h1><p id="lead">Choose an exercise and the organizations that will decide together.</p></div>
+<div id="status" role="status"></div><p id="error" role="alert"></p>
+<div class="layout">
+<div class="stack">
+<section id="create" class="card stack" hidden>
+<label>Exercise<select id="example"><option value="DD-001">DD-001 · Log4Shell</option><option value="DD-002">DD-002 · Library update</option><option value="custom">Custom fictional case</option></select></label>
+<label id="custom" hidden>Public case ID<input id="caseId" maxlength="32" autocomplete="off" placeholder="DEMO-123"><small>3–32 uppercase letters, digits or hyphens. Do not enter confidential details.</small></label>
+<label>Participants, including Disclosure<select id="size"><option value="3">3 · Recommended walkthrough</option><option value="4">4 · Extended room</option><option value="5">5 · Longer computation</option></select></label>
+<div id="mode" class="note"></div></section>
+<section id="guidelines" class="card stack" hidden>
+<h2>Shared disclosure window</h2><p class="sub">Choose the earliest day everyone can accept. Day 1 is 14 December 2026 UTC. Allow at least five days.</p>
+<div class="choice"><label>First day<input id="start" type="number" min="1" max="86" value="1"></label><label>Deadline<input id="end" type="number" min="5" max="90" value="90"></label></div>
+<div class="stack" id="review" hidden>
+<p>All desks must sign the same rules. Signing does not release your key or publish a notice.</p>
+<label class="consent"><input type="checkbox" id="verified">I checked the room code and every participant fingerprint independently.</label>
+<div class="buttons"><button class="secondary" id="amend">Propose changes</button><button class="primary" id="endorse">Sign these rules　→</button></div></div>
+<button class="primary" hidden id="make">Create private invitations　→</button></section>
+<section id="links" class="card stack" hidden><h2>Private invitations</h2><p id="inviteNote"></p><div id="invitations"></div><small>These links grant access. Share each one privately and keep them out of recordings.</small></section>
+<section id="keyPanel" class="card stack" hidden><div class="cover"><h2>One contribution from each desk</h2></div>
+<p>Allow this desk to contribute its part of the key for these rules? No schedule will be submitted yet.</p>
+<button class="primary" id="unlock">Allow my contribution　→</button></section>
+<section id="entry" class="card stack" hidden>
+<div class="row"><h2>Your private schedule</h2><button class="compact" id="defaults">Use example</button></div>
+<p class="note" id="localRole"></p>
+<label>Available days<textarea id="calendar" rows="3" autocomplete="off"></textarea></label>
+<small>Use one rule per line. Try “from day 3”, “through day 85” or “exclude 6”. Keep at least five days available.</small>
+<label>Earliest day you would accept<input id="limit" type="number" value="1" min="1" max="90"></label>
+<p class="sub">A proposal earlier than this limit stops the vote. Use fictional inputs only.</p>
+<button class="primary" id="prepare">Check my policy　→</button></section>
+<section id="consent" class="card stack" hidden><h2>Review your private input</h2><div id="summary" class="note"></div>
+<p>Each device learns the first common day. A private check can stop the vote. Others may infer constraints from the result.</p>
+<p class="sub">Everyone must agree to renew access for four minutes. This comparison uses one of three local attempts per case in 24 hours.</p>
+<button id="compare" class="primary">Renew access and start comparison　→</button></section>
+<section id="busy" class="card stack" hidden><div class="row"><h2>Coordination room</h2><span id="roomCount" class="pill"></span></div>
+<div class="orbit"><div class="hub"><span class="mono">Private</span></div><div id="stations"></div></div>
+<div class="row"><small id="pairCount"></small><span id="duration" class="mono"></span></div></section>
+<section id="final" class="card stack" hidden><div class="cover"><div><div class="eyebrow">Proposed date</div><div class="big" id="day"></div><small id="date"></small></div></div>
+<p>Can your organization agree to this date? Every participant will see your signed vote. The notice will stay private.</p>
+<div class="buttons"><button class="danger" id="no">Reject date</button><button class="primary" id="yes">Approve date　→</button></div></section>
+<section id="patchPanel" class="card stack" hidden><h2>Check the fix</h2><label>Local test example<select id="patch"><option value="1">Safe filter</option><option value="0">Unpatched filter</option><option value="2">Filter breaks valid messages</option></select></label>
+<p>This exercise checks a sample filter for safety and compatibility. It does not test a real installation. Failure keeps the notice private.</p><button class="primary" id="test">Run checks and sign evidence　→</button></section>
+<section id="releasePanel" class="card stack" hidden><h2>Public wording</h2><article class="paper stack" id="preview"></article><p>May we publish these details once everyone signs? Private calendars and test inputs are excluded.</p>
+<div class="buttons"><button class="danger" id="deny">Decline release</button><button class="primary" id="authorize">Approve publication　→</button></div></section>
+<button id="retry" class="primary" hidden>Retry this signed publication</button>
+<section id="result" class="card stack" hidden><div class="cover"><div><div class="eyebrow">Published and verified</div><h2 id="resultTitle"></h2></div></div><div id="metrics" class="score"></div><article class="paper stack" id="notice"></article><a class="primary" id="reader" target="_blank" rel="noopener noreferrer">Open public notice ↗</a><a id="publicLink" hidden target="_blank" rel="noopener noreferrer">Open the public record (JSON) ↗</a></section>
+<section class="card stack" id="recover" hidden><h2>Next step</h2><p id="restartText">Ask the organizer to create a fresh room. Everyone must rejoin and approve again.</p></section>
+</div>
+<aside class="stack">
+<section id="caseCard" class="card stack" hidden><div class="cover"><div><div id="caseType" class="eyebrow"></div><h2 id="caseName"></h2></div></div>
+<p id="about"></p><a id="more" target="_blank" rel="noopener noreferrer">Read the case guide ↗</a><div id="numbers" class="score"></div><small id="estimate"></small><p id="list"></p></section>
+<section id="roster" class="card stack" hidden><h2>Compare the room code</h2><code id="code"></code><pre id="members"></pre><p class="sub">Check these values with every participant through a separate trusted channel.</p><small id="expiry"></small></section>
+<section id="activity" class="card stack" hidden><div class="row"><h2>Desk activity</h2><span class="mono" id="progress"></span></div><div id="timeline"></div><p class="note" id="actionNote"></p><small id="agent" role="status"></small></section>
+<section id="performance" class="card stack" hidden><h2>Session performance</h2><div id="timings"></div><small>Elapsed on this desk from comparison consent to verified publication. Includes waiting for other people and devices.</small></section>
+</aside></div></div>
+</main>
+<footer><span>Fictional organizations · Software exercise</span><span>Photo · <a href="https://www.eso.org/public/images/potw1150a/" target="_blank" rel="noopener noreferrer">ESO/B. Tafreshi (twanight.org)</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a> · Cropped</span></footer>
+</body></html>

@@ -1,0 +1,57 @@
+from Compiler.types import sint
+from Compiler.library import print_ln, check_point
+import json
+
+P = 21888242871839275222246405745257275088548364400416034343698204186575808495617
+with open('Programs/Source/poseidon.json') as f:
+    params = json.load(f)
+
+def poseidon(x, salt, session, role):
+    state = [0, x, salt, session, role]
+    for r in range(68):
+        for i in range(5):
+            v = state[i] + int(params['C'][r*5+i])
+            if i == 0 or r < 4 or r >= 64:
+                sq = v*v
+                v = sq*sq*v
+            state[i] = v
+        state = [sum(int(k)*v for k,v in zip(row,state)) for row in params['M']]
+    return state[0]
+
+
+N=int(program.args[1])
+assert 3<=N<=5
+rows=[[sint.get_input_from(i) for _ in range(92+N)] for i in range(N)]
+errors=[]
+for i,row in enumerate(rows):
+    errors.extend(x*(x-1) for x in row[:90])
+    if i: errors.extend(row[j]-rows[0][j] for j in range(91,92+N))
+    packed=sum(row[j]*(1<<j) for j in range(90))
+    errors.append(poseidon(packed,row[90],row[91],i)-row[92+i])
+def product(xs):
+    while len(xs)>1:
+        xs=[xs[j]*xs[j+1] if j+1<len(xs) else xs[j] for j in range(0,len(xs),2)]
+    return xs[0]
+def nz(x):
+    v=x
+    for bit in bin(P-1)[3:]:
+        v=v*v
+        if bit=='1': v=v*x
+    return v
+hits=[product(list(col)) for col in zip(*[row[:90] for row in rows])]
+counts=[sum(hits)]+[sum(rows[a][j]*rows[b][j] for j in range(90)) for a in range(N) for b in range(a)]
+# All rows have a verified bound-calendar proof before admission.
+allowed=product([product([v-d for d in range(1,5)]) for v in counts])
+ok=nz(allowed)*(1-nz(sum(sint.get_random()*x for x in errors)))
+blocks=[(x,(j+1)*x) for j,x in enumerate(hits)]
+while len(blocks)>1:
+    merged=[]
+    for j in range(0,len(blocks)-1,2):
+        hit,day=blocks[j]
+        more,later=blocks[j+1]
+        merged.append((hit+(1-hit)*more,day+(1-hit)*later))
+    if len(blocks)%2: merged.append(blocks[-1])
+    blocks=merged
+out=(91+ok*(blocks[0][1]-91)).reveal()
+check_point()
+print_ln('DDRES=%s',out)

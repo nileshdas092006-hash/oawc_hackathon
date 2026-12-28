@@ -16,7 +16,7 @@ export async function connectAgent(m,slot,worker){
  check(JSON.stringify(engine.top.manifest)===JSON.stringify(profile.manifest)&&engine.actions.entries.size===1)
  const action=[...engine.actions.entries.values()][0]
  check(action.name==='get_room_step'&&action.availability==='local-only'&&action.effect==='read')
- let active=false,step,called
+ let active=false,step,called,review
  install(async()=>{
    check(active&&!called);called=true
    const channel=new MessageChannel()
@@ -25,7 +25,7 @@ export async function connectAgent(m,slot,worker){
      channel.port1.onmessage=e=>{clearTimeout(t);resolve(e.data)}
    })
    worker.postMessage({action:'step'},[channel.port2])
-   try{step=await result;check(Object.hasOwn(commands,step));return {step}}
+   try{const reply=await result;check(reply.view===review);step=reply.step;check(Object.hasOwn(commands,step));return {step}}
    finally{channel.port1.close()}
  })
  // No model provider. Only this fixed, no-argument tool can be selected.
@@ -36,8 +36,9 @@ export async function connectAgent(m,slot,worker){
    check(tools.some(t=>t.function.name===name))
    return {content:'',toolCalls:[{id:crypto.randomUUID(),type:'function',function:{name,arguments:'{}'}}],finishReason:'tool_calls',usage:null}
  }
- return async id=>{
-   check(!active);active=true;called=false;step=null
+ return async (id,view)=>{
+   check(Number.isSafeInteger(view)&&view>0&&!active);review=view
+   active=true;called=false;step=null
    try{
      await engine.run('Check next step')
      check(called&&commands[step]?.includes(id))

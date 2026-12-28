@@ -1,0 +1,53 @@
+// Signalling uses the existing authenticated encrypted relay, only after signed rules.
+let direct=false,linking=false,finishLinks,early=[],receivedBytes=0,sentBytes=0
+const wires=new Map(),sentSignal=new Set(),seenSignal=new Set()
+async function startLinks(){
+ stage('Connecting local desks')
+ linking=true
+ await agree('directStart',session)
+ const connected=new Promise(resolve=>finishLinks=resolve)
+ const timer=setTimeout(stop,35000)
+ for(let i=me+1;i<n;i++)postMessage({local:true,i})
+ await connected
+ await agree('directReady',session)
+ active()
+ clearTimeout(timer)
+ direct=true
+ for(const frame of early)enqueue(frame)
+ early=[]
+}
+function enqueue(frame){
+ inbound=inbound.then(()=>receive(frame)).catch(stop)
+}
+function localControl({action,i,desc},ports){
+ check(manifest.direct===true&&linking&&!direct&&Number.isInteger(i)&&i>=0&&i<n&&i!==me)
+ if(action==='signal'){
+  check(!sentSignal.has(i)&&desc.type===(i>me?'offer':'answer')&&json(desc).length<15000)
+  sentSignal.add(i)
+  transmit(i,15,bytes(desc))
+  return
+ }
+ check(action==='linked'&&ports.length===1&&!wires.has(i))
+ const wire=ports[0]
+ wires.set(i,wire)
+ wire.onmessage=({data})=>{
+  try{
+   active()
+   receivedBytes+=data.byteLength
+   check(data.byteLength>=30&&data.byteLength<=10485760&&receivedBytes<=incomingLimit(n,me)&&receivedBytes+sentBytes<=1073741824&&new Uint8Array(data)[0]===me)
+   new Uint8Array(data)[0]=i
+   if(direct)enqueue(data)
+   else{check(early.length<256);early.push(data)}
+  }catch{stop()}
+ }
+ if(wires.size===n-1)finishLinks()
+}
+
+
+let readinessBase=null
+function incomingLimit(count,slot){
+ if(count!==5||slot!==0)return 536870912
+ // The circuit coordinator receives every participant's output. Split its
+ // fixed 1 GiB duplex budget across the two separately authorized phases.
+ return (readinessBase??0)+335544320
+}

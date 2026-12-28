@@ -1,0 +1,35 @@
+// The user must explicitly approve each long computation's single checkpoint.
+// Do not pause packet processing, relax local expiry or auto-renew on a timer.
+let checkpointClick
+function longCheck(round,binding){
+ if(n<4)return async()=>{}
+ const state=phase
+ let resolve,asked=false
+ const clicked=new Promise(ok=>resolve=ok)
+ function prompt(){
+  if(asked)return
+  asked=true
+  checkpointClick=()=>{active();check(phase===state);checkpointClick=null;resolve()}
+  send(state,{checkpointDay:round===4?agreement.day:0})
+ }
+ const timer=setTimeout(prompt,Math.max(0,expires-Date.now()-115000))
+ const done=clicked.then(async()=>{
+  const prior=await digest(enrollment.credential)
+  const scope=await digest([context,session,round,binding,prior])
+  const signature=await sign(renewal(manifest.room,me,prior,await digest(['array/access/v2',round,scope])))
+  active()
+  await new Promise(resolve=>{acceptRenewal=resolve;socket.send(json({prior,scope,signature}))})
+  await agree('checkpoint'+round,await digest([scope,enrollment.credential]))
+  active()
+  if(round===4){
+   const commitment=await digest(['reconfirm',agreement,dates,scope])
+   agreement={...agreement,expires,commitment}
+   dates=await gather('dateExtension',await sign(payload('date',me,agreement)))
+   for(const [i,s] of dates.entries())check(await subtle.verify(sig,peers[i].pub,raw(s),bytes(payload('date',i,agreement))))
+   await agree('dateExtended',await digest(dates))
+   active()
+  }
+ }).catch(stop)
+ return async()=>{clearTimeout(timer);prompt();await done;active()}
+}
+

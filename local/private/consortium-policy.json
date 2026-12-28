@@ -1,0 +1,18 @@
+{
+  "id": "DD-001",
+  "dayOne": "2026-12-14T00:00:00.000Z",
+  "minDay": 1,
+  "deadline": 90,
+  "emergency": 7,
+  "rounds": 5,
+  "tolerance": 4,
+  "dateTTL": 900,
+  "policyTTL": 86400,
+  "severity": 98,
+  "urgentAt": 70,
+  "priority": "risk",
+  "exploited": false,
+  "reviewSeconds": 300,
+  "strictAt": 70,
+  "allowWarning": 1
+}

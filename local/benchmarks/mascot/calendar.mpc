@@ -1,0 +1,18 @@
+# Offline three-party malicious-security benchmark. Each private input is 90 bits.
+from Compiler.types import sint
+from Compiler.library import print_ln
+
+def balanced(items, op):
+    while len(items) > 1:
+        items = [op(items[i], items[i+1]) if i+1 < len(items) else items[i]
+                 for i in range(0, len(items), 2)]
+    return items[0]
+
+rows = [[sint.get_input_from(p) for i in range(90)] for p in range(3)]
+# Each party supplies a vector. Only release viability for valid inputs.
+valid = balanced([x * (x - 1) == 0 for row in rows for x in row], lambda a,b:a*b)
+for row in rows:
+    valid *= sum(row) >= 5
+overlap = [rows[0][i]*rows[1][i]*rows[2][i] for i in range(90)]
+answer = balanced(overlap, lambda a,b:a+b-a*b)
+print_ln('DDRES=%s', (valid*answer).reveal())

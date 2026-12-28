@@ -1,0 +1,11 @@
+work/*
+!work/direct-worker.txt
+!work/long-review.txt
+private/public/*
+!private/public/*-vk.json
+private/mascot/snark.cjs
+stage55/alma.jpg
+tests/render-evidence/
+*.sqlite*
+*.pem
+*.key

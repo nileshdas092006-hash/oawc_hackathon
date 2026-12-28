@@ -15,13 +15,39 @@ function stop(){show('continuation',false);
  el('calendar').value='';el('summary').textContent='';el('day').textContent=''
  message('Room stopped. Verify the roster and start a fresh session.')
 }
-function action(id,fn){
+let view=0,pending=false
+function action(id,read){
  el(id).onclick=async e=>{
-   if(!e.isTrusted)return
-   try{el('error').textContent='';if(id==='endorse'&&(!el('verified').checked||JSON.stringify(policy())!==JSON.stringify(record.policy))){el('error').textContent='Confirm the room code and roster. Propose any changes before signing.';return}const step=await guard(id);el('agent').textContent='Local agent checked · '+step;await fn()}catch{message('Unable to continue. Check the case, day range and connection.')}
+   if(!e.isTrusted||pending||!guard)return
+   const reviewed=view
+   pending=true
+   try{
+     el('error').textContent=''
+     if(id==='endorse'&&(!el('verified').checked||JSON.stringify(policy())!==JSON.stringify(record.policy))){
+       el('error').textContent='Confirm the room code and roster. Propose any changes before signing.'
+       pending=false
+       return
+     }
+     const request=read()
+     const step=await guard(id,reviewed)
+     check(guard&&view===reviewed&&JSON.stringify(request)===JSON.stringify(read()))
+     el('agent').textContent='Local agent checked \u00b7 '+step
+     worker.postMessage({...request,view:reviewed})
+     if(id==='extend')show('continuation',false)
+   }catch{
+     pending=false
+     if(guard)el('error').textContent='Review the current details and try again. No action was sent.'
+   }
  }
 }
 function render(d){
+ if(d.progress){
+   if(d.view===view&&guard)el('actionNote').textContent=d.progress+' of '+d.total+' responses received. Waiting for the remaining desks.'
+   return
+ }
+ view=d.view
+ pending=false
+ el('error').textContent=''
  if(d.stopped)return stop()
  if(Number.isInteger(d.checkpointDay)){
   el('purpose').textContent=(d.checkpointDay?'Reconfirm Day '+d.checkpointDay+' for readiness checks. This does not publish the notice.':'Keep comparing the same private schedules. This does not approve a date.')+' Every desk must agree before access expires.'
@@ -78,16 +104,16 @@ else{
    worker.postMessage({...data,action:'join'})
    document.addEventListener('freeze',stop)
    addEventListener('pagehide',stop)
-   action('extend',()=>{show('continuation',false);worker.postMessage({action:'extend'})})
+   action('extend',()=>({action:'extend'}))
    el('leave').onclick=e=>{if(e.isTrusted)stop()}
-   action('amend',()=>worker.postMessage({action:'amend',policy:policy()}))
-   action('endorse',()=>{check(el('verified').checked&&JSON.stringify(policy())===JSON.stringify(record.policy));worker.postMessage({action:'endorse'})})
-   action('unlock',()=>worker.postMessage({action:'unlock'}))
-   action('prepare',()=>worker.postMessage({action:'prepare',text:el('calendar').value,limit:el('limit').valueAsNumber}))
-   action('test',()=>worker.postMessage({action:'test',op:Number(el('patch').value)}))
-   action('retry',()=>worker.postMessage({action:'retry'}))
-   for(const id of ['authorize','deny'])action(id,()=>worker.postMessage({action:'release',yes:id==='authorize'}))
-   action('compare',()=>worker.postMessage({action:'compare'}))
-   for(const id of ['yes','no'])action(id,()=>worker.postMessage({action:'vote',yes:id==='yes'}))
+   action('amend',()=>({action:'amend',policy:policy()}))
+   action('endorse',()=>{check(el('verified').checked&&JSON.stringify(policy())===JSON.stringify(record.policy));return {action:'endorse'}})
+   action('unlock',()=>({action:'unlock'}))
+   action('prepare',()=>({action:'prepare',text:el('calendar').value,limit:el('limit').valueAsNumber}))
+   action('test',()=>({action:'test',op:Number(el('patch').value)}))
+   action('retry',()=>({action:'retry'}))
+   for(const id of ['authorize','deny'])action(id,()=>({action:'release',yes:id==='authorize'}))
+   action('compare',()=>({action:'compare'}))
+   for(const id of ['yes','no'])action(id,()=>({action:'vote',yes:id==='yes'}))
  }catch(e){show('contact',false);console.error('Agent unavailable',e.name);stop()}
 }

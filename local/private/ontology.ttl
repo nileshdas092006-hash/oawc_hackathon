@@ -1,0 +1,17 @@
+@prefix d: <urn:desk:> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+d:Rule a rdfs:Class .
+d:WindowBound rdfs:subClassOf d:Rule .
+d:Exclusion rdfs:subClassOf d:Rule .
+d:Participant a rdfs:Class .
+d:operator a rdf:Property ; rdfs:domain d:Rule .
+d:day a rdf:Property ; rdfs:domain d:Rule ; rdfs:range xsd:integer .
+d:owner a rdf:Property ; rdfs:domain d:Rule ; rdfs:range d:Participant .
+d:RuleShape a sh:NodeShape ; sh:targetClass d:Rule ; sh:closed true ;
+ sh:ignoredProperties (rdf:type) ;
+ sh:property [ sh:path d:operator ; sh:minCount 1 ; sh:maxCount 1 ; sh:in (d:min d:max d:after d:before d:skip) ] ;
+ sh:property [ sh:path d:owner ; sh:minCount 1 ; sh:maxCount 1 ; sh:class d:Participant ] ;
+ sh:property [ sh:path d:day ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:integer ; sh:minInclusive 1 ; sh:maxInclusive 90 ] .

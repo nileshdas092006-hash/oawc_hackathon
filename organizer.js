@@ -68,8 +68,8 @@ function setup(){
 el('example').onchange=el('size').onchange=setup
 let guard
  action('make',async()=>{
- guard??=await connectAgent({root:location.origin},-1,{postMessage(_,ports){ports[0].postMessage('Case setup')}})
- await guard('make')
+ guard??=await connectAgent({root:location.origin},-1,{postMessage(_,ports){ports[0].postMessage({step:'Case setup',view:1})}})
+ await guard('make',1)
  const n=Number(el('size').value)
  const custom=el('caseId').value.trim().toUpperCase()
  if(el('example').value==='custom'&&(!/^[A-Z0-9][A-Z0-9-]{2,31}$/.test(custom)||['DD-001','DD-002'].includes(custom))){
