@@ -29,7 +29,9 @@ function action(id,fn){
 function checkpoint(m){
  sessionStorage.setItem('desk55.setup',JSON.stringify({caseId:m.caseId,n:m.n,policy:m.policy}))
 }
-if(!location.hash){
+const destination=location.hash.slice(1)
+if(destination)history.replaceState(null,'','/')
+if(!destination){
  const saved=sessionStorage.getItem('desk55.setup')
  if(saved)try{
    const {caseId,n,policy:p}=JSON.parse(saved)
@@ -46,12 +48,13 @@ const auto=false
 show('landing',true)
 document.body.classList.add('home')
 el('tour').onclick=()=>show('walk',el('walk').hidden)
-el('begin').onclick=()=>{
+function begin(){
  document.body.classList.remove('home')
  show('landing',false)
  for(const id of ['workspace','create','guidelines','make','caseCard'])show(id,true)
  setup()
 }
+el('begin').onclick=begin
 function setup(){
  const id=el('example').value,c=guideFor(id),n=Number(el('size').value)
  show('custom',id==='custom')
@@ -110,3 +113,85 @@ let guard
    el('invitations').append(row)
  })
 })
+
+const roomRoot=location.origin
+// Local public bookmarks only. Never serialize a session, receipt or worker event.
+const historyKey='array.published.v1'
+const validCase=id=>typeof id==='string'&&/^[A-Z0-9][A-Z0-9-]{2,31}$/.test(id)
+function bookmarks(){
+ try{
+  const list=JSON.parse(localStorage.getItem(historyKey)||'[]')
+  return list.filter(x=>x&&typeof x.digest==='string'&&/^[a-f0-9]{64}$/.test(x.digest)&&validCase(x.caseId)&&
+   Number.isInteger(x.day)&&x.day>=1&&x.day<=90&&Number.isSafeInteger(x.elapsed)&&x.elapsed>=0&&x.elapsed<=86400000)
+   .slice(0,20).map(({digest,caseId,day,elapsed})=>({digest,caseId,day,elapsed}))
+ }catch{return []}
+}
+function remember(digest,caseId,day,elapsed){
+ const next=[{digest,caseId,day,elapsed},...bookmarks().filter(x=>x.digest!==digest)]
+ try{localStorage.setItem(historyKey,JSON.stringify(next.slice(0,20)));return true}catch{return false}
+}
+function showRecords(){
+ const list=bookmarks(),box=el('records')
+ el('archiveTitle').textContent='Case History'
+ el('archiveNote').textContent=list.length?'Public notices saved in this browser · Up to 20 recent results. Times include review and publication.':'No published notices saved here yet.'
+ box.replaceChildren()
+ for(const {digest,caseId,day,elapsed} of list){
+  const row=make('div',undefined,'item')
+  const view=make('a','Open notice ↗')
+  view.href=roomRoot+'/public.html#'+digest
+  view.target='_blank';view.rel='noopener noreferrer'
+  row.append(make('span',caseId+' · Day '+day+' · '+(elapsed/1000).toFixed(1)+' s'),view)
+  box.append(row)
+ }
+ el('archive').showModal()
+}
+el('showArchive').onclick=showRecords
+function resetSetup(open){
+ el('invitations').replaceChildren()
+ try{sessionStorage.removeItem('desk55.setup')}catch{}
+ for(const id of ['example','caseId','size','start','end','direct']){
+  const field=el(id)
+  field.disabled=false
+  if(field.tagName==='SELECT')field.selectedIndex=0
+  else if(field.type==='checkbox')field.checked=false
+  else field.value=field.defaultValue
+ }
+ el('make').disabled=false
+ show('links',false);show('workspace',false);show('landing',true)
+ document.body.classList.add('home')
+ el('title').textContent='What would you like to test?'
+ el('eyebrow').textContent='01 / Case setup'
+ el('lead').textContent='Choose an exercise and the organizations that will decide together.'
+ message('')
+ setup()
+ if(open)begin()
+ window.scrollTo(0,0)
+}
+el('restart').onclick=()=>resetSetup(true)
+el('exitSetup').onclick=()=>resetSetup(false)
+addEventListener('pageshow',event=>{
+ if(event.persisted&&!el('links').hidden)resetSetup(true)
+})
+// Fragment contains public metadata only. Verify the notice on this origin before indexing it.
+async function arrive(){
+ const match=/^(home|setup|repeat\/([A-Z0-9][A-Z0-9-]{2,31})\/([345]))(?:\/([a-f0-9]{64})\/([0-9]{1,8}))?$/.exec(destination)
+ if(!match)return
+ const [,path,caseId,count,digest,time]=match
+ resetSetup(path!=='home')
+ if(caseId){
+  el('example').value=['DD-001','DD-002'].includes(caseId)?caseId:'custom'
+  el('caseId').value=caseId
+  el('size').value=count
+  setup()
+  message('New room required. Review the settings and create fresh invitations.')
+ }
+ if(!digest||Number(time)>86400000)return
+ try{
+  const res=await fetch('/bulletins/'+digest,{credentials:'omit',redirect:'error',signal:AbortSignal.timeout(8000)})
+  if(!res.ok)return
+  const notice=await res.json(),id=notice.exercise.split(' ')[0]
+  if(notice.kind==='full'&&validCase(id)&&Number.isInteger(notice.day)&&notice.day>=1&&notice.day<=90)
+   remember(digest,id,notice.day,Number(time))
+ }catch{/* Navigation still works when the public archive is offline. */}
+}
+arrive()

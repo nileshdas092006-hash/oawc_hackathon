@@ -20,7 +20,8 @@ for(const [name,value] of Object.entries(files(site)))fs.writeFileSync(out+'/'+n
   fs.writeFileSync(target,data)
  }
  fs.writeFileSync(out+'/index.html',fs.readFileSync('index.html','utf8').replace('data-site="guide"','data-site="'+site+'"'))
- for(const name of ['public.mjs','app.js','style.css','profiles.mjs','site-actions.js'])fs.copyFileSync(name,out+'/'+name)
+ for(const name of ['public.mjs','app.js','profiles.mjs','site-actions.js'])fs.copyFileSync(name,out+'/'+name)
+ fs.writeFileSync(out+'/style.css',fs.readFileSync('../web/style.css','utf8')+'\n'+fs.readFileSync('style.css','utf8'))
  fs.copyFileSync('../web/alma.jpg',out+'/alma.jpg')
  fs.copyFileSync('../LICENSE-agentic-web',out+'/LICENSE-agentic-web')
 

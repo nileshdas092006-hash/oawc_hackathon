@@ -12,7 +12,7 @@
 <div class="eyebrow">Coordinated vulnerability disclosure</div>
 <h1>Independent desks.<br><span class="blue">One shared decision.</span></h1>
 <p>Agree on a disclosure date while each organization keeps its own schedule private.</p>
-<div class="buttons"><button class="primary" id="begin">Create a case　→</button><button id="tour" class="secondary">Explore the workflow</button></div>
+<div class="buttons"><button class="primary" id="begin">Create a case　→</button><button id="tour" class="secondary">Explore the workflow</button><button class="secondary" id="showArchive">Case History</button></div>
 <div id="walk" class="note" hidden>Choose a case and open one desk for each participant. Agree on rules, compare private schedules, vote on a date and test readiness. Everyone must approve the final notice before it becomes public.</div>
 </div>
 <div id="workspace" hidden>
@@ -22,7 +22,7 @@
 <div class="layout">
 <div class="stack">
 <section id="contact" class="card stack" hidden><h2>Review connections</h2><p id="joinText"></p><button class="primary" id="joinDesk">Allow this session and join →</button><button class="secondary" id="cancelDesk">Decline</button></section>
-<section id="create" class="card stack" hidden>
+<section id="create" class="card stack" hidden><a href="/" class="setupHome">← Home</a>
 <label>Exercise<select id="example"><option value="DD-001">DD-001 · Log4Shell</option><option value="DD-002">DD-002 · Library update</option><option value="custom">Custom fictional case</option></select></label>
 <label id="custom" hidden>Public case ID<input id="caseId" maxlength="32" autocomplete="off" placeholder="DEMO-123"><small>3–32 uppercase letters, digits or hyphens. Do not enter confidential details.</small></label>
 <label>Participants, including Disclosure<select id="size"><option value="3">3 · Recommended walkthrough</option><option value="4">4 · Extended room</option><option value="5">5 · Longer computation</option></select></label>
@@ -35,7 +35,7 @@
 <label class="consent"><input type="checkbox" id="verified">I checked the room code and every participant fingerprint independently.</label>
 <div class="buttons"><button class="secondary" id="amend">Propose changes</button><button class="primary" id="endorse">Sign these rules　→</button></div></div>
 <button class="primary" hidden id="make">Create private invitations　→</button></section>
-<section id="links" class="card stack" hidden><h2>Private invitations</h2><p id="inviteNote"></p><div id="invitations"></div><small>These links grant access. Share each one privately and keep them out of recordings.</small></section>
+<section id="links" class="card stack" hidden><h2>Private invitations</h2><p id="inviteNote"></p><div id="invitations"></div><small>These links grant access. Share each one privately and keep them out of recordings.</small><div class="foot"><button class="secondary" id="restart">← Back / Start over</button><button class="compact" id="exitSetup">Home</button></div><small>Starting over clears these links from this tab. Already issued invitations stay valid until used or expired. Close previous desks before restarting.</small></section>
 <section id="keyPanel" class="card stack" hidden><div class="cover"><h2>One contribution from each desk</h2></div>
 <p>Allow this desk to contribute its part of the key for these rules? No schedule will be submitted yet.</p>
 <button class="primary" id="unlock">Allow my contribution　→</button></section>
@@ -62,8 +62,12 @@
 <section id="releasePanel" class="card stack" hidden><h2>Public wording</h2><article class="paper stack" id="preview"></article><p>May we publish these details once everyone signs? Private calendars and test inputs are excluded.</p>
 <div class="buttons"><button class="danger" id="deny">Decline release</button><button class="primary" id="authorize">Approve publication　→</button></div></section>
 <button id="retry" class="primary" hidden>Retry this signed publication</button>
-<section id="result" class="card stack" hidden><div class="cover"><div><div class="eyebrow">Published and verified</div><h2 id="resultTitle"></h2></div></div><div id="metrics" class="score"></div><article class="paper stack" id="notice"></article><a class="primary" id="reader" target="_blank" rel="noopener noreferrer">Open public notice ↗</a><a id="publicLink" hidden target="_blank" rel="noopener noreferrer">Open the public record (JSON) ↗</a></section>
-<section class="card stack" id="recover" hidden><h2>Next step</h2><p id="restartText">Ask the organizer to create a fresh room. Everyone must rejoin and approve again.</p></section>
+<section id="result" class="card stack" hidden><div class="cover"><div><div class="eyebrow">Published and verified</div><h2 id="resultTitle"></h2></div></div><div id="metrics" class="score"></div><article class="paper stack" id="notice"></article><a class="primary" id="reader" target="_blank" rel="noopener noreferrer">Open public notice ↗</a><a id="publicLink" hidden target="_blank" rel="noopener noreferrer">Open the public record (JSON) ↗</a>
+<div class="foot actions"><a class="primary" id="newCase">Start New Case</a><a class="secondary" id="repeat">Repeat Exercise</a><a id="home">Home</a></div>
+<small>Repeat keeps only the case ID and desk count. New invitations, keys and approvals are required.</small>
+<div class="buttons"><button class="secondary" id="showHistory">Case History</button><button class="secondary" id="showReview">Review Workflow</button></div>
+</section>
+<section class="card stack" id="recover" hidden><h2>Next step</h2><p id="restartText">Ask the organizer to create a fresh room. Everyone must rejoin and approve again.</p><a href="https://array-room-nd7f2.onrender.com/#setup">Start New Case →</a></section>
 </div>
 <aside class="stack">
 <section id="caseCard" class="card stack" hidden><div class="cover"><div><div id="caseType" class="eyebrow"></div><h2 id="caseName"></h2></div></div>
@@ -72,6 +76,10 @@
 <section id="activity" class="card stack" hidden><div class="row"><h2>Desk activity</h2><span class="mono" id="progress"></span></div><div id="timeline"></div><p class="note" id="actionNote"></p><small id="agent" role="status"></small></section>
 <section id="performance" class="card stack" hidden><h2>Session performance</h2><div id="timings"></div><small>Elapsed on this desk from comparison consent to verified publication. Includes waiting for other people and devices.</small></section>
 </aside></div></div>
+<dialog class="card archive" id="archive" aria-labelledby="archiveTitle"><div class="stack">
+<div class="row"><h2 id="archiveTitle">Case History</h2><form method="dialog"><button class="compact">Close</button></form></div>
+<p id="archiveNote" class="sub"></p><div id="records" class="stack"></div>
+</div></dialog>
 </main>
 <footer><span>Fictional organizations · Software exercise</span><span>Photo · <a href="https://www.eso.org/public/images/potw1150a/" target="_blank" rel="noopener noreferrer">ESO/B. Tafreshi (twanight.org)</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a> · Cropped</span></footer>
 </body></html>

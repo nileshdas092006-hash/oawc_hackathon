@@ -122,3 +122,13 @@ code{color:var(--accent)}
 
 
 #mode,#joinText {white-space:pre-line;overflow-wrap:anywhere} #joinText{line-height:1.8}
+.archive{width:min(580px,92vw);max-height:84vh;overflow:auto;color:inherit}
+.archive::backdrop{background:#06050bc9}
+.archive .item{justify-content:space-between;flex-wrap:wrap;overflow-wrap:anywhere}
+.archive ol{line-height:1.9;margin:0;padding-left:24px}
+.archive li::marker{color:var(--gold)}
+.actions{justify-content:flex-start;margin-top:0}
+.actions a.secondary{text-decoration:none}
+#result .primary,#result .secondary{min-width:0}
+.setupHome{justify-self:start;font-size:14px}
+@media(max-width:560px){.actions>*{width:100%;text-align:center}}

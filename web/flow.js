@@ -1,4 +1,5 @@
 import {el,show,make,noticeView,guideFor} from './common.js'
+import {origins} from './catalog.js'
 import {roles} from './schema.js'
 const steps=['Shared rules','Key contributions','Private schedules','Secure comparison','Date approval','Readiness checks','Publication approval','Result']
 const phases={
@@ -32,11 +33,11 @@ const phases={
  'Release declined · locked':[6,'Publication declined','The group did not approve the notice.','recover']
 }
 const panels=new Set(Object.values(phases).map(x=>x[3]).filter(Boolean))
-let n,deadline,timer,started,compared,last,phaseStart,done=false
+let exercise,n,deadline,timer,started,compared,last,phaseStart,done=false
 const set=(id,v)=>el(id).textContent=v
 const seconds=ms=>(ms/1000).toFixed(1)+' s'
 export function init(m,slot){
- n=m.n;deadline=m.until
+ exercise=m.caseId;n=m.n;deadline=m.until
  const name=roles[slot]+' · '+m.caseId
  document.title=name+' · Array'
  set('role',roles[slot]);set('eyebrow',name+' / '+guideFor(m.caseId).name)
@@ -84,7 +85,7 @@ export function update(d){
  }
  if(d.preview)noticeView(JSON.parse(d.preview))
  if(d.summary)set('summary',d.summary.replaceAll('min ','From day ').replaceAll('max ','Through day ').replaceAll('skip ','Exclude day ')+' · '+d.count+' eligible days')
- if(d.url){
+ if(state==='Published'&&d.url){
   el('reader').href='https://array-room-nd7f2.onrender.com/public.html#'+d.url.split('/').pop()
   done=true;clearInterval(timer);set('countdown','')
   show('performance',true)
@@ -93,6 +94,66 @@ export function update(d){
   el('timings').replaceChildren(...[['Comparison',compared-started],['Review and release',now-compared],['Total',now-started]].map(([label,ms])=>{
     const row=make('div',label,'row');row.append(make('strong',seconds(ms)));return row
   }))
+  finishNavigation(d.url,now)
   el('notice').replaceChildren(...Array.from(el('preview').childNodes,x=>x.cloneNode(true)))
  }
+}
+
+const roomRoot=origins[0]
+// Local public bookmarks only. Never serialize a session, receipt or worker event.
+const historyKey='array.published.v1'
+const validCase=id=>typeof id==='string'&&/^[A-Z0-9][A-Z0-9-]{2,31}$/.test(id)
+function bookmarks(){
+ try{
+  const list=JSON.parse(localStorage.getItem(historyKey)||'[]')
+  return list.filter(x=>x&&typeof x.digest==='string'&&/^[a-f0-9]{64}$/.test(x.digest)&&validCase(x.caseId)&&
+   Number.isInteger(x.day)&&x.day>=1&&x.day<=90&&Number.isSafeInteger(x.elapsed)&&x.elapsed>=0&&x.elapsed<=86400000)
+   .slice(0,20).map(({digest,caseId,day,elapsed})=>({digest,caseId,day,elapsed}))
+ }catch{return []}
+}
+function remember(digest,caseId,day,elapsed){
+ const next=[{digest,caseId,day,elapsed},...bookmarks().filter(x=>x.digest!==digest)]
+ try{localStorage.setItem(historyKey,JSON.stringify(next.slice(0,20)));return true}catch{return false}
+}
+function showRecords(){
+ const list=bookmarks(),box=el('records')
+ el('archiveTitle').textContent='Case History'
+ el('archiveNote').textContent=list.length?'Public notices saved in this browser · Up to 20 recent results. Times include review and publication.':'No published notices saved here yet.'
+ box.replaceChildren()
+ for(const {digest,caseId,day,elapsed} of list){
+  const row=make('div',undefined,'item')
+  const view=make('a','Open notice ↗')
+  view.href=roomRoot+'/public.html#'+digest
+  view.target='_blank';view.rel='noopener noreferrer'
+  row.append(make('span',caseId+' · Day '+day+' · '+(elapsed/1000).toFixed(1)+' s'),view)
+  box.append(row)
+ }
+ el('archive').showModal()
+}
+function finishNavigation(url,now){
+ const digest=url.split('/').pop(),day=Number(el('day').textContent.replace(/^Day /,''))
+ const elapsed=Math.round(now-started)
+ if(url!==roomRoot+'/bulletins/'+digest||!/^[a-f0-9]{64}$/.test(digest)||!validCase(exercise)||
+   !Number.isInteger(day)||day<1||day>90||!Number.isSafeInteger(elapsed)||elapsed<0||elapsed>86400000)return
+ const saved=remember(digest,exercise,day,elapsed)
+ if(!saved)set('actionNote','Storage is unavailable. Open the public notice to bookmark this result.')
+ const suffix='/'+digest+'/'+elapsed
+ for(const [id,path] of [['home','home'],['newCase','setup'],['repeat','repeat/'+exercise+'/'+n]]){
+  el(id).href=roomRoot+'/#'+path+suffix
+  el(id).rel='noreferrer'
+ }
+ el('showHistory').onclick=showRecords
+ el('showReview').onclick=()=>{
+  set('archiveTitle','Review Workflow')
+  set('archiveNote',exercise+' · Published on day '+day+' · '+n+' desks · '+seconds(elapsed)+' from comparison consent')
+  const list=make('ol')
+  for(const text of ['All desks signed the shared rules.','Each desk contributed its key share.','Participants confirmed their private schedules.','The encrypted comparison found a common date.','All desks approved day '+day+'.','Readiness checks passed.','All desks authorized publication.','This desk verified the public notice.'])list.append(make('li',text))
+  el('records').replaceChildren(list)
+  el('archive').showModal()
+ }
+}
+if(!location.hash){
+ const historyButton=make('button','Case History','compact')
+ historyButton.onclick=showRecords
+ el('workspace').append(historyButton)
 }
