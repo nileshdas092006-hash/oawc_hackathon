@@ -33,14 +33,14 @@ for(const site of ['guide','policy']){
  await p.goto(origin)
  if(site==='guide'){
   await p.click('[data-tab="overview"]')
-  assert.equal(await p.isVisible('[data-panel="overview"]'),true)
+  assert.equal(await p.isVisible('#panel-overview'),true)
   await p.click('[data-tab="room"]')
   assert.equal(await p.isVisible('#launchRoom'),true)
   assert.equal(await p.isVisible('#recheckRoom'),true)
   const roomHref=await p.getAttribute('#launchRoom','href')
   assert.ok(roomHref&&roomHref.startsWith('https://')&&roomHref.includes('array-room-nd7f2'))
   await p.click('[data-tab="inspector"]')
-  assert.equal(await p.isVisible('[data-panel="inspector"]'),true)
+  assert.equal(await p.isVisible('#panel-inspector'),true)
   await p.click('[data-tab="coordinator"]')
   assert.equal(await p.isVisible('#ask'),true)
  }
