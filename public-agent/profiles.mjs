@@ -1,6 +1,6 @@
 export const peer='https://array-policy-nd7f2-63l7.onrender.com'
 export const router='https://openrouter.ai/api/v1'
-export const defaultModel='nvidia/nemotron-3-ultra-550b-a55b:free'
+export const defaultModel='nvidia/nemotron-3.5-lightning:free'
 export const schedule={target:45,ready:60}
 export const policy=`Bank A requires security lead approval. Fund C requires vendor testing through day ${schedule.ready}.`
 export const facts=`DD-001 is a fictional Log4Shell exercise based on CVE-2021-44228. The maintainer requests disclosure on day ${schedule.target} and requires patch verification. Dates are relative to the exercise start.`

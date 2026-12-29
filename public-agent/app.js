@@ -137,7 +137,7 @@ function permission(turn,info){
  })
 }
 const reply=content=>({content,toolCalls:[],finishReason:'stop',usage:null})
-const invoke=(name,args={})=>({content:'',toolCalls:[{id:crypto.randomUUID(),type:'function',function:{name,arguments:JSON.stringify(args)}}],finishReason:'tool_calls',usage:null})
+const invoke=(name,args={case_id:"DD-001"})=>({content:'',toolCalls:[{id:crypto.randomUUID(),type:'function',function:{name,arguments:JSON.stringify(args)}}],finishReason:'tool_calls',usage:null})
 const request='Explain the public DD-001 requirements.'
 async function local(turn,{messages,tools}){
  const names=tools.map(t=>t.function.name)
@@ -146,7 +146,7 @@ async function local(turn,{messages,tools}){
  if(turn.mode==='guided'){
   if(names.includes('website_get_public_policy'))return remaining.length?invoke('website_get_public_policy'):reply(policy)
   const next=['website_get_public_case','maintainer','bank'].find(x=>remaining.includes(x))
-  if(next)return invoke(next,next==='website_get_public_case'?{}:{request})
+  if(next)return invoke(next,next==='website_get_public_case'?{case_id:'DD-001'}:{request})
   if(!names.length)return reply(policy)
   if(!seen.includes('website_get_public_case'))throw Error('Missing case')
   if(!names.includes('bank'))return reply(facts)
@@ -163,7 +163,7 @@ async function local(turn,{messages,tools}){
   validateData(responseConstraint,v)
   if(v.action==='answer'&&typeof v.answer==='string')return reply(v.answer.slice(0,1800))
   if(!remaining.includes(v.action))throw Error('Unsupported request')
-  return invoke(v.action,v.action.startsWith('website_')?{}:{request})
+  return invoke(v.action,v.action.startsWith('website_')?{case_id:'DD-001'}:{request})
  }finally{model.destroy();if(session===model)session=null}
 }
 class PublicEngine extends Engine{
@@ -177,7 +177,7 @@ class PublicEngine extends Engine{
    for(const call of value.toolCalls){
     const name=call.function.name
     if(!opts.tools.some(t=>t.function.name===name)||call.function.arguments.length>2048)throw Error('Unknown tool')
-    const props=name.startsWith('website_')?{}:{request:{type:'string',minLength:1,maxLength:420}}
+    const props=name.startsWith('website_')?{case_id:{type:'string',enum:['DD-001']}}:{request:{type:'string',minLength:1,maxLength:420}}
     validateData({type:'object',properties:props,required:Object.keys(props),additionalProperties:false},JSON.parse(call.function.arguments))
    }
    if(turn.allowed&&turn.fetched&&opts.messages.some(m=>m.role==='tool'&&m.name==='bank')){
