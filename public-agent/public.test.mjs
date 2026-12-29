@@ -25,6 +25,7 @@ for(const site of ['guide','policy']){
    const path='out/'+site+'/'+(url.pathname.slice(1)||'index.html')
    return route.fulfill({path,headers:url.pathname==='/'?{'Content-Security-Policy':JSON.parse(fs.readFileSync('render.yaml')).services[site==='guide'?1:0].headers[0].value}:{}})
   }
+  if(url.pathname==='/healthz')return route.fulfill({status:200,body:'ok'})
   sent.push({url:req.url(),body:req.postData(),auth:req.headers().authorization})
   const delta=invalid?{tool_calls:[{index:0,id:'x',type:'function',function:{name:'website_get_public_case',arguments:'{"extra":1}'}}]}:{content:'<img src=x> response'}
   const chunk={model:'test',choices:[{delta,finish_reason:invalid?'tool_calls':'stop'}]}
