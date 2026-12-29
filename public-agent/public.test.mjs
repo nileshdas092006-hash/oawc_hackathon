@@ -13,10 +13,12 @@ assert.equal(topic('What about my deadline?'),'What about my deadline?')
 assert.equal(topic('3+3 = ??'),'3+3 = ??')
 assert.equal(plain('**DD-001** website_compare_schedule()'),'DD-001 public check')
 const host='https://array-guide-nd7f2-63l7.onrender.com'
-const b=await chromium.launch({channel:'chrome',chromiumSandbox:true})
+const b=await chromium.launch({channel:'chrome',chromiumSandbox:!process.env.PW_NO_SANDBOX})
 try{
 for(const site of ['guide','policy']){
  const p=await b.newPage()
+ const pageErrors=[]
+ p.on('pageerror',err=>pageErrors.push(err))
  const origin=site==='guide'?host:peer
  let sent=[],invalid=false
  await p.route('**/*',async route=>{
@@ -38,15 +40,25 @@ for(const site of ['guide','policy']){
   await p.click('[data-tab="room"]')
   assert.equal(await p.isVisible('#launchRoom'),true)
   assert.equal(await p.isVisible('#recheckRoom'),true)
+  assert.equal(await p.isVisible('#runSandbox'),true)
+  await p.click('#runSandbox')
+  await p.waitForSelector('#sandboxReceipt:not([hidden])')
+  const receipt=JSON.parse(await p.innerText('#sandboxReceipt'))
+  assert.equal(receipt.earliest_common_day,60)
+  assert.equal(receipt.raw_schedules_disclosed,false)
+  assert.equal(receipt.signatures.both_verified,true)
   const roomHref=await p.getAttribute('#launchRoom','href')
   assert.ok(roomHref&&roomHref.startsWith('https://')&&roomHref.includes('array-room-nd7f2'))
   await p.click('[data-tab="inspector"]')
   assert.equal(await p.isVisible('#panel-inspector'),true)
   await p.click('[data-tab="coordinator"]')
   assert.equal(await p.isVisible('#ask'),true)
+  await p.click('#testGuard')
+  assert.match(await p.innerText('#guardBadge'),/Guard blocked/)
+  assert.equal(sent.length,0)
  }
- for(const provider of ['openrouter','otari','otari_eu','custom']){
-  const base=(provider==='otari_eu'?presets.otari[0].replace('https://api.','https://eu.api.'):presets[provider][0])||'https://example.org/v1'
+ for(const provider of ['otari_eu','otari','openrouter','openai','custom']){
+  const base=presets[provider][0]||'https://example.org/v1'
   const synthKey=provider==='otari_eu'?'otk_v1_eu_synthetic_test_value':'synthetic-test-value'
   await p.selectOption('#provider',provider)
   if(provider==='custom'){await p.fill('#endpoint',base);await p.fill('#model','test')}
@@ -77,7 +89,8 @@ for(const site of ['guide','policy']){
  assert.match(await p.innerText('#response'),/could not finish/)
  await p.click('#reset');assert.equal(await p.isVisible('#nanoNote'),true)
  assert.equal(await p.innerText('#response'),'')
- console.log(site,'PASS · endpoint isolation, safe rendering, validation, reset')
+ assert.equal(pageErrors.length,0,'Unexpected page errors: '+pageErrors.map(e=>e.message).join('; '))
+ console.log(site,'PASS · endpoint isolation, safe rendering, validation, reset, zero pageerrors')
  await p.close()
 }
 }finally{await b.close()}

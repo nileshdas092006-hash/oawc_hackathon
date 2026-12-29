@@ -31,6 +31,7 @@
       <article class="card stack">
         <div class="row wrap-row">
           <button type="button" class="primary" id="guide">Guided Demo →</button>
+          <button type="button" class="secondary" id="testGuard">Test secret block</button>
           <span class="pill-badge" id="guardBadge">3-Tier Guard · Ready</span>
         </div>
         <p class="muted">Scripted walkthrough · No key needed. Runs cross-origin discovery with explicit consent.</p>
@@ -58,6 +59,7 @@
         <div id="citations" class="chip-row" hidden aria-label="Verified evidence sources"></div>
         <div id="followups" class="chip-row" hidden aria-label="Suggested follow-ups"></div>
         <p id="finding" hidden></p>
+        <div id="cruseCard" class="cruse-card" hidden aria-label="CRUSE structured policy comparison"></div>
       </article>
 
       <aside class="card stack">
@@ -69,9 +71,13 @@
         <p id="terms">Connecting clears your conversation. Your browser sends your question, public tool evidence, and key directly to the selected provider. No automatic fallback.</p>
         <label for="provider">Provider</label>
         <select id="provider">
-          <option value="openrouter">OpenRouter</option>
           <option value="otari">Mozilla Otari (US)</option>
           <option value="otari_eu">Mozilla Otari (EU)</option>
+          <option value="openrouter">OpenRouter</option>
+          <option value="openai">OpenAI</option>
+          <option value="anthropic">Anthropic</option>
+          <option value="gemini">Google Gemini</option>
+          <option value="groq">Groq</option>
           <option value="custom">Custom OpenAI-compatible</option>
         </select>
         <label id="custom" hidden>Trusted HTTPS base URL<input id="endpoint" type="url" maxlength="240" autocomplete="off" placeholder="https://api.openai.com/v1"></label>
@@ -123,6 +129,25 @@
 
   <!-- TAB 3: PRIVATE ROOM BRIDGE -->
   <section class="tab-panel" id="panel-room" role="tabpanel" hidden>
+    <div class="stack">
+    <div class="card stack">
+      <div class="row wrap-row">
+        <div>
+          <small class="eyebrow">60-SECOND JUDGE SANDBOX &nbsp; / &nbsp; ZERO COLD-START</small>
+          <h2>Single-Window Cryptographic Proof Demo</h2>
+        </div>
+        <span class="pill-badge" id="sandboxStatus">WebCrypto P-256 · Ready</span>
+      </div>
+      <p>Run an instant browser-local two-desk proof without opening multiple tabs. Bank A and Fund C commit to private availability windows with salted SHA-256 hashes, compute the earliest common readiness day, and sign the redacted receipt with ECDSA P-256—raw schedules never appear in the output.</p>
+      <div class="grid-2">
+        <div class="mini-card"><strong>Bank A Desk (Isolated Vault)</strong><p class="muted">Private window kept local: Days 42–65 · Security lead approval required.</p></div>
+        <div class="mini-card"><strong>Fund C Desk (Isolated Vault)</strong><p class="muted">Private window kept local: Days 60–75 · Vendor testing through day 60.</p></div>
+      </div>
+      <div class="buttons">
+        <button type="button" class="primary" id="runSandbox">Run 60s split-pane proof →</button>
+      </div>
+      <pre class="json-box" id="sandboxReceipt" hidden></pre>
+    </div>
     <div class="card stack">
       <div class="row wrap-row">
         <div>
@@ -142,6 +167,7 @@
         <a class="primary" id="launchRoom" target="_blank" rel="noopener noreferrer">Launch private room ↗</a>
         <button type="button" class="secondary" id="recheckRoom">Recheck status</button>
       </div>
+    </div>
     </div>
   </section>
 
@@ -168,6 +194,7 @@
           <div class="chip-row">
             <a class="chip-btn" href="/agent-manifest.json" target="_blank" rel="noopener noreferrer">agent-manifest.json ↗</a>
             <a class="chip-btn" href="/.well-known/agentic-web.json" target="_blank" rel="noopener noreferrer">.well-known/agentic-web.json ↗</a>
+            <a class="chip-btn" href="/.well-known/agent-passport.json" target="_blank" rel="noopener noreferrer">.well-known/agent-passport.json ↗</a>
           </div>
           <pre class="json-box" id="manifestDump">Open this tab to load the live published manifest…</pre>
         </article>

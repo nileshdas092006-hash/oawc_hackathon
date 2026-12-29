@@ -86,6 +86,8 @@ const server=createServer((req,res)=>{
  }
  if(req.method==='GET'&&req.url==='/favicon.ico')return end(204)
  if(req.method==='GET'&&documents.has(req.url)){
+   res.setHeader('Access-Control-Allow-Origin','*')
+   res.setHeader('Cross-Origin-Resource-Policy','cross-origin')
    res.setHeader('Content-Type','application/json')
    return end(200,JSON.stringify(documents.get(req.url)))
  }

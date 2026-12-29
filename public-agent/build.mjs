@@ -1,5 +1,5 @@
 import fs from 'node:fs'
-import {createHash} from 'node:crypto'
+import {createHash,generateKeyPairSync,sign} from 'node:crypto'
 import {fileURLToPath} from 'node:url'
 import {files,roomOrigin} from './profiles.mjs'
 process.chdir(fileURLToPath(new URL('.',import.meta.url)))
@@ -11,14 +11,37 @@ fs.mkdirSync(out,{recursive:true})
 if(fs.readdirSync(out).length) throw Error('Use a fresh output directory per origin')
 const builtFiles=files(site)
 for(const [name,value] of Object.entries(builtFiles))fs.writeFileSync(out+'/'+name,JSON.stringify(value))
-// Emit .well-known/agentic-web.json discovery metadata for OAWC Stage 1 / ecosystem interoperability.
+// Emit .well-known/agentic-web.json and signed ECDSA P-256 .well-known/agent-passport.json.
 const manifest=builtFiles['agent-manifest.json']
+const netName=manifest.networks[0].name+'.network.json'
+const sha=obj=>createHash('sha256').update(JSON.stringify(obj)).digest('hex')
+const {publicKey,privateKey}=generateKeyPairSync('ec',{namedCurve:'P-256'})
+const passportBody={
+ version:'oawc-passport/v1',
+ issuer:manifest.brand,
+ profile:'0.3',
+ network:manifest.networks[0].name,
+ front_man:manifest.networks[0].front_man,
+ zero_privilege_ai:true,
+ capabilities:manifest.actions.agentTools,
+ manifest_sha256:sha(manifest),
+ network_sha256:sha(builtFiles[netName]),
+ issued_at:new Date().toISOString()
+}
+const sig=sign('sha256',Buffer.from(JSON.stringify(passportBody)),{key:privateKey,dsaEncoding:'ieee-p1363'}).toString('base64')
 fs.mkdirSync(out+'/.well-known',{recursive:true})
+fs.writeFileSync(out+'/.well-known/agent-passport.json',JSON.stringify({
+ ...passportBody,
+ alg:'ES256',
+ public_key_jwk:publicKey.export({format:'jwk'}),
+ signature_b64:sig
+},null,2))
 fs.writeFileSync(out+'/.well-known/agentic-web.json',JSON.stringify({
  profile:'0.3',
  name:manifest.brand,
  manifest:'../agent-manifest.json',
- network:'../'+manifest.networks[0].name+'.network.json',
+ network:'../'+netName,
+ passport:'./agent-passport.json',
  peer_policy:manifest.peer_policy,
  capabilities:{read_only_tools:manifest.actions.agentTools,zero_privilege_ai:true}
 },null,2))

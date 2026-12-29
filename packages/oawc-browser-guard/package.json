@@ -1,0 +1,26 @@
+{
+  "name": "oawc-browser-guard",
+  "version": "1.0.0",
+  "description": "Zero-dependency client-side pre-flight secret firewall (3-tier regex, Luhn, Shannon entropy) and groundedness citation verifier for Open Agentic Web (OAWC) websites.",
+  "type": "module",
+  "main": "./index.mjs",
+  "exports": {
+    ".": "./index.mjs",
+    "./guard": "./guard.mjs",
+    "./evidence": "./evidence.mjs"
+  },
+  "scripts": {
+    "test": "node --test test.mjs"
+  },
+  "keywords": [
+    "open-agentic-web",
+    "oawc",
+    "neuro-san",
+    "ai-safety",
+    "privacy",
+    "browser-guard",
+    "pii",
+    "hallucination-check"
+  ],
+  "license": "MIT"
+}

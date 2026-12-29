@@ -5,9 +5,18 @@ export function compareWindows(target,days){
  const earliest=Math.max(...days)
  return {target,earliest,gap:Math.max(0,earliest-target)}
 }
-export const presets={openrouter:[router,defaultModel],otari:['https://api.otari.ai/api/v1','alibaba/qwen3.8-flash'],custom:['','']}
+const https=p=>'https://'+p
+export const presets={
+ openrouter:[router,defaultModel],
+ otari:[https('api.otari.ai/api/v1'),'alibaba/qwen3.8-flash'],
+ otari_eu:[https('eu.api.otari.ai/api/v1'),'alibaba/qwen3.8-flash'],
+ openai:[https('api.openai.com/v1'),'gpt-4o-mini'],
+ anthropic:[https('api.anthropic.com/v1'),'claude-3-5-haiku-latest'],
+ gemini:[https('generativelanguage.googleapis.com/v1beta/openai'),'gemini-2.5-flash'],
+ groq:[https('api.groq.com/openai/v1'),'llama-3.3-70b-versatile'],
+ custom:['','']
+}
 export function destination(provider,base,model){
- if(provider==='otari_eu'&&!presets.otari_eu)presets.otari_eu=[presets.otari[0].replace('https://api.','https://eu.api.'),presets.otari[1]]
  if(!Object.hasOwn(presets,provider)||!/^[\w][\w./:-]{0,119}$/.test(model))throw Error('Invalid model')
  const raw=provider==='custom'?base:presets[provider][0]
  const url=new URL(raw)

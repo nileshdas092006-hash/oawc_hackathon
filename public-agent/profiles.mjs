@@ -1,7 +1,7 @@
-export const peer='https://array-policy-nd7f2-63l7.onrender.com'
+export const peer=(typeof process!=='undefined'&&process.env?.OAWC_PEER_ORIGIN)||'https://array-policy-nd7f2-63l7.onrender.com'
 export const router='https://openrouter.ai/api/v1'
 export const roomOrigin=(typeof process!=='undefined'&&process.env?.OAWC_ROOM_ORIGIN)||peer.replace('array-policy-nd7f2-63l7','array-room-nd7f2')
-export const defaultModel='nvidia/nemotron-3.5-lightning:free'
+export const defaultModel='openrouter/free'
 export const schedule={target:45,ready:60}
 export const policy=`Bank A requires security lead approval. Fund C requires vendor testing through day ${schedule.ready}.`
 export const facts=`DD-001 is a fictional Log4Shell exercise based on CVE-2021-44228. The maintainer requests disclosure on day ${schedule.target} and requires patch verification. Dates are relative to the exercise start.`
@@ -25,7 +25,7 @@ const agent=(name,description,instructions,tools)=>({name,function:{description,
 export function files(site){
  const main=site==='guide',name=main?'disclosure':'bank'
  const description=main?'Compare public requirements and explain Array’s Open Agentic Web architecture and workflow.':'Read fictional Bank A and Fund C requirements.'
- const manifest={brand:main?'Array':'Org Policy',networks:[{name,front_man:main?'coordinator':'org_policy',hocon:'./'+name+'.network.json',description,sample_queries:['Do Bank A and Fund C conflict with day 45?','How does Array keep private schedules hidden?','What is Mozilla Otari and how does BYOK work?']}],peer_policy:{mode:'closed',deny_origins:[]},allowed_peers:main?[peer]:[],llm_router:{base_url:'browser://nano',byok_router:router}}
+ const manifest={brand:main?'Array':'Org Policy',networks:[{name,front_man:main?'coordinator':'org_policy',hocon:'./'+name+'.network.json',description,sample_queries:['How does Array keep private schedules hidden?','Do Bank A and Fund C conflict with day 45?','What is Mozilla Otari and how does BYOK work?']}],peer_policy:{mode:'closed',deny_origins:[]},allowed_peers:main?[peer]:[],llm_router:{base_url:'browser://nano',byok_router:router}}
  manifest.actions={version:1,module:'./site-actions.js',agentTools:main?['get_public_case','compare_schedule','get_array_guide','get_runtime_facts']:['get_public_policy']}
  const tools=main?[
  agent('coordinator','Guide a public disclosure exercise with grounded citations and zero access to private decision tools.','Use website_get_array_guide for workflow steps, DD-002, custom cases or architecture. Use website_get_runtime_facts for OAWC, Neuro SAN, Gemini Nano, OpenRouter, BYOK or Mozilla Otari questions. Only DD-001 uses website_get_public_case for case facts. Ask maintainer about patch requirements. For a policy comparison also ask bank for public requirements. If declined, report missing evidence and do not retry. After consulting bank, call website_compare_schedule. Explain its returned numbers only.',['website_get_public_case','maintainer',peer+'/bank','website_compare_schedule','website_get_array_guide','website_get_runtime_facts']),
@@ -35,5 +35,12 @@ export function files(site){
  {name:'website_get_public_case',toolbox:'website_get_public_case'},
  {name:'website_get_runtime_facts',toolbox:'website_get_runtime_facts'}
  ]:[agent('org_policy','Report fictional public policies.',policy+' Use website_get_public_policy when available. Quote both public requirements exactly.',['website_get_public_policy']),{name:'website_get_public_policy',toolbox:'website_get_public_policy'}]
- return {'agent-manifest.json':manifest,'links.json':{},[name+'.network.json']:{metadata:{description},llm_config:{model_name:defaultModel},max_steps:6,tools}}
+ const cruse={
+  version:'1.0',
+  widgets:[
+   {id:'policy_comparison',type:'table',title:'DD-001 Public Schedule Comparison',columns:['Role','Requirement','Day','Status']},
+   {id:'privacy_boundary',type:'card',title:'Zero-Privilege AI Boundary',fields:['Pre-Flight Guard','Peer Consent','Private Vault']}
+  ]
+ }
+ return {'agent-manifest.json':manifest,'links.json':{},[name+'.network.json']:{metadata:{description},llm_config:{model_name:defaultModel},max_steps:6,cruse,tools}}
 }

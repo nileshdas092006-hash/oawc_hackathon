@@ -53,5 +53,10 @@ li::marker{color:var(--gold)}
 #response:not(:empty),#finding{border-left:2px solid var(--gold);padding:10px 16px;background:#ffd19c09;border-radius:0 8px 8px 0}
 dialog.card{width:min(460px,94vw);color:inherit}
 dialog::backdrop{background:#000b}
+.cruse-card{border:1px solid #ffd18f40;background:#0a152399;border-radius:12px;padding:14px;display:grid;gap:10px}
+.cruse-table{width:100%;border-collapse:collapse;font-size:13px}
+.cruse-table th,.cruse-table td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--stroke)}
+.cruse-table th{color:var(--gold);font-weight:600;font-size:12px}
+.cruse-table td{color:#d8e7f5}
 @media(max-width:820px){.grid-2,.grid-3{grid-template-columns:1fr}.tl-row{grid-template-columns:1fr;gap:4px}}
 @media(max-width:560px){header{height:auto;padding:12px 5%}.hero h1{font-size:34px}}

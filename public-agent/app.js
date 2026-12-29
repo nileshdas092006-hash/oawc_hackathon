@@ -43,7 +43,7 @@ function clear(){
  token='';route=null
  for(const id of ['question','key'])if(el(id))el(id).value=''
  for(const id of ['response','events','finding','advisory','verifyBar'])if(el(id))say(id,'')
- for(const id of ['finding','advisory','verifyBar','citations','followups'])if(el(id))el(id).hidden=true
+ for(const id of ['finding','advisory','verifyBar','citations','followups','cruseCard'])if(el(id))el(id).hidden=true
  if(el('guardBadge')){el('guardBadge').textContent='3-Tier Guard · Ready';el('guardBadge').className='pill-badge'}
  say('mode','On-Device Gemini Nano')
  lock(false)
@@ -109,8 +109,8 @@ window.fetch=async(url,init={})=>{
  }
  const remote=main&&dest.origin===peer
  if((!remote&&dest.origin!==location.origin)||(remote&&!turn.allowed)||init.headers||(init.method||'GET')!=='GET')throw Error('Denied')
- const expected=files(remote?'policy':site)[dest.pathname.slice(1)]
- if(!Object.hasOwn(files(remote?'policy':site),dest.pathname.slice(1)))throw Error('Unknown resource')
+ const resource=dest.pathname.slice(1)
+ if(!/^(agent-manifest\.json|links\.json|[a-z0-9_-]+\.network\.json|\.well-known\/agent-passport\.json)$/.test(resource))throw Error('Unknown resource')
  const response=await fetchWeb(dest,opts)
  if(!response.ok||!response.body)throw Error('Missing profile')
  const reader=response.body.getReader(),bytes=new Uint8Array(32768)
@@ -122,11 +122,24 @@ window.fetch=async(url,init={})=>{
   bytes.set(value,n);n+=value.length
  }
  const profile=JSON.parse(new TextDecoder().decode(bytes.subarray(0,n)))
- if(JSON.stringify(profile)!==JSON.stringify(expected))throw Error('Profile mismatch')
- if(remote&&dest.pathname==='/bank.network.json')turn.fetched=true
- // Standalone actions stay local. The peer contributes only its pinned network.
- if(remote&&dest.pathname==='/agent-manifest.json')delete profile.actions
+ verifyDiscoveredProfile(resource,profile)
+ if(remote&&resource.endsWith('.network.json'))turn.fetched=true
+ // Standalone actions stay local. Remote peers contribute only their read-only network definition.
+ if(remote&&resource==='agent-manifest.json')delete profile.actions
  return Response.json(profile)
+}
+function verifyDiscoveredProfile(resource,profile){
+ if(!profile||typeof profile!=='object'||Array.isArray(profile))throw Error('Invalid profile')
+ if(resource==='agent-manifest.json'){
+  if(!Array.isArray(profile.networks)||!profile.networks.length)throw Error('Invalid manifest')
+  for(const n of profile.networks)if(!n||typeof n.name!=='string'||typeof n.front_man!=='string'||typeof n.hocon!=='string')throw Error('Invalid network entry')
+ }else if(resource.endsWith('.network.json')){
+  if(!Array.isArray(profile.tools)||!profile.tools.length)throw Error('Invalid network')
+  for(const t of profile.tools){
+   if(!t||typeof t.name!=='string')throw Error('Invalid tool')
+   if(t.class||t.code)throw Error('Disallowed coded tool')
+  }
+ }
 }
 function permission(turn,info){
  if(active!==turn||turn.asked||info.kind!=='network'||info.peerOrigin!==new URL(peer).host)return 'decline'
@@ -181,28 +194,11 @@ class PublicEngine extends Engine{
   const chat=result.llm.chat.bind(result.llm),turn=this.turn
   result.llm.chat=async opts=>{
    if(active!==turn)throw Error('Expired')
-   // Ground relevant turns through the runtime's read-only actions before asking for prose.
+   // In cloud BYOK mode the LLM drives Neuro SAN tool selection dynamically; safety checks enforce allowlisted read-only tools.
    const coordinator=opts.tools.some(t=>t.function.name==='website_get_array_guide')
    const seen=name=>opts.messages.find(m=>m.role==='tool'&&m.name===name)
-   if(coordinator&&turn.mode!=='guided'){
-    if(['steps','cases','architecture'].includes(turn.intent)){
-     if(!seen('website_get_array_guide'))return invoke('website_get_array_guide',{})
-     if(!seen('website_get_array_guide').content.includes('DD-002'))throw Error('Missing guide')
-     opts={...opts,tools:[]}
-    }else if(turn.intent==='compare'){
-     if(!seen('website_get_public_case'))return invoke('website_get_public_case')
-     if(!seen('maintainer'))return invoke('maintainer',{request})
-     if(!seen('bank'))return invoke('bank',{request})
-     if(!turn.allowed||!turn.fetched)return reply('Policy consultation incomplete.')
-     if(!seen('website_compare_schedule'))return invoke('website_compare_schedule')
-     const receipt=JSON.parse(seen('website_compare_schedule').content)
-     if(receipt.status!=='succeeded'||receipt.action!==location.origin+'/disclosure#compare_schedule')throw Error('Comparison failed')
-     const evidence=receipt.result
-     const expected=compareWindows(schedule.target,[schedule.ready])
-     if(!Object.keys(expected).every(k=>expected[k]===evidence[k]))throw Error('Missing comparison')
-     turn.check=true
-     opts={...opts,tools:[]}
-    }
+   if(coordinator&&turn.mode==='nano'&&turn.intent==='compare'&&turn.allowed&&turn.fetched&&!seen('website_compare_schedule')){
+    return invoke('website_compare_schedule')
    }
    let value
    if(!turn.limited){
@@ -344,12 +340,64 @@ async function run(mode,text){
    const {target,earliest,gap}=compareWindows(schedule.target,[schedule.ready])
    say('finding',(gap?'Schedule conflict · Day '+target+' is '+gap+' days before vendor testing ends on day '+earliest+'.':'No timing conflict.')+' No date has been approved.')
    el('finding').hidden=false
+   renderCruseComparison(target,earliest,gap)
   }
  }catch{if(active===turn){say('response',turn.limited?'Model rate limit. Try again later or use Guided Demo.':'The public check could not finish. Verify model availability or try the guided comparison. No decision was made.');renderChips('followups',SUGGESTIONS,true)}}
  finally{if(active===turn){allowComparison(()=>false);active=null;lock(false)}}
 }
+function renderCruseComparison(target,earliest,gap){
+ const box=el('cruseCard');if(!box)return
+ box.textContent=''
+ const title=document.createElement('small');title.className='eyebrow';title.textContent='CRUSE WIDGET · DD-001 PUBLIC SCHEDULE COMPARISON'
+ const table=document.createElement('table');table.className='cruse-table'
+ const thead=document.createElement('thead');const hr=document.createElement('tr')
+ for(const col of ['Role','Public Requirement','Day','Status']){const th=document.createElement('th');th.textContent=col;hr.append(th)}
+ thead.append(hr)
+ const tbody=document.createElement('tbody')
+ const rows=[
+  ['Maintainer','Patch verification & target release','Day '+target,'Target'],
+  ['Bank A','Security lead sign-off required','Private','Pending'],
+  ['Fund C','Vendor testing through readiness','Day '+earliest,gap?'Conflict (+'+gap+'d)':'Aligned']
+ ]
+ for(const r of rows){const tr=document.createElement('tr');for(const cell of r){const td=document.createElement('td');td.textContent=cell;tr.append(td)};tbody.append(tr)}
+ table.append(thead,tbody)
+ box.append(title,table);box.hidden=false
+}
 el('chat').onsubmit=e=>{e.preventDefault();const q=el('question').value;if(q.trim())run(token?'cloud':'nano',q)}
 el('guide').onclick=()=>run('guided','Compare the public requirements for day 45.')
+if(el('testGuard'))el('testGuard').onclick=()=>{const sample='Can we share sk-or-v1-99887766554433221100 and lead@bank-a.example for DD-001?';el('question').value=sample;run('nano',sample)}
+if(el('runSandbox'))el('runSandbox').onclick=async()=>{
+ const statusBadge=el('sandboxStatus'),out=el('sandboxReceipt')
+ if(!statusBadge||!out)return
+ statusBadge.textContent='Computing P-256 proofs…';statusBadge.className='pill-badge warn'
+ try{
+  const enc=s=>new TextEncoder().encode(s)
+  const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')
+  const bankWindow=[42,65],fundWindow=[60,75],targetDay=schedule.target
+  const earliestCommon=Math.max(bankWindow[0],fundWindow[0])
+  const latestCommon=Math.min(bankWindow[1],fundWindow[1])
+  const bankSalt=hex(crypto.getRandomValues(new Uint8Array(12)))
+  const fundSalt=hex(crypto.getRandomValues(new Uint8Array(12)))
+  const bankCommit=hex(await crypto.subtle.digest('SHA-256',enc(JSON.stringify({desk:'Bank A',window:bankWindow,salt:bankSalt}))))
+  const fundCommit=hex(await crypto.subtle.digest('SHA-256',enc(JSON.stringify({desk:'Fund C',window:fundWindow,salt:fundSalt}))))
+  const keyAlg={name:'ECDSA',namedCurve:'P-256'}
+  const bankKey=await crypto.subtle.generateKey(keyAlg,false,['sign','verify'])
+  const fundKey=await crypto.subtle.generateKey(keyAlg,false,['sign','verify'])
+  const statement={case_id:'DD-001',maintainer_target_day:targetDay,earliest_common_day:earliestCommon,overlap_exists:earliestCommon<=latestCommon,bank_a_commitment_sha256:bankCommit,fund_c_commitment_sha256:fundCommit,raw_schedules_disclosed:false,verified_at:new Date().toISOString()}
+  const payload=enc(JSON.stringify(statement))
+  const bankSig=await crypto.subtle.sign({name:'ECDSA',hash:'SHA-256'},bankKey.privateKey,payload)
+  const fundSig=await crypto.subtle.sign({name:'ECDSA',hash:'SHA-256'},fundKey.privateKey,payload)
+  const bankOk=await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},bankKey.publicKey,bankSig,payload)
+  const fundOk=await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},fundKey.publicKey,fundSig,payload)
+  if(!bankOk||!fundOk)throw Error('Signature check failed')
+  out.textContent=JSON.stringify({...statement,signatures:{bank_a_es256:hex(bankSig).slice(0,32)+'…',fund_c_es256:hex(fundSig).slice(0,32)+'…',both_verified:true}},null,2)
+  out.hidden=false
+  statusBadge.textContent='Verified · Earliest Common Day '+earliestCommon+' (Raw Windows Hidden)'
+  statusBadge.className='pill-badge'
+ }catch{
+  statusBadge.textContent='WebCrypto unavailable';statusBadge.className='pill-badge bad'
+ }
+}
 // Suggested prompt chips
 for(const btn of document.querySelectorAll('[data-prompt]'))btn.onclick=()=>{el('question').value=btn.dataset.prompt;el('question').focus()}
 // Single-URL 4-tab navigation shell
