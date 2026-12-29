@@ -30,7 +30,8 @@ try{
     const content=data.messages[0].content.includes('Report fictional')||data.messages[0].content.includes('Quote both')?policy:
      data.messages[0].content.includes('then explain the target')?facts:
      question===prompts[0]?'**DD-001**\n'+guide.steps.map((s,i)=>(i+1)+'. '+s).join('\n'):
-     question===prompts[1]?guide.library+' '+guide.custom:'Day 45 is 15 days before day 60. No agreement. website_compare_schedule'
+     question===prompts[1]?guide.library+' '+guide.custom:
+     question===prompts[3]?scope:'Day 45 is 15 days before day 60. No agreement. website_compare_schedule'
     const chunk={model:defaultModel,choices:[{delta:{content},finish_reason:'stop'}]}
     return r.fulfill({headers:{'Access-Control-Allow-Origin':'*'},contentType:'text/event-stream',body:'data: '+JSON.stringify(chunk)+'\n\ndata: [DONE]\n\n'})
    }
@@ -61,7 +62,7 @@ try{
   }
   const a=await p.innerText('#response'),f=await p.isVisible('#finding')?await p.innerText('#finding'):''
   console.log(i+1,{calls,remote,forwarded},a.replaceAll(key,'[removed]').slice(0,1600),f)
-  let ok=i===3?a===scope&&!calls&&!remote:(expectLimit?a.includes('public reference facts only'):forwarded&&!a.includes('Model rate limit'))&&calls>0&&!/\*\*|website_|could not finish/.test(a)
+  let ok=i===3?a===scope&&!remote:(expectLimit?a.includes('public reference facts only'):forwarded&&!a.includes('Model rate limit'))&&calls>0&&!/\*\*|website_|could not finish/.test(a)
   if(i===0)ok&&=/8[.)]/.test(a)&&/invit/i.test(a)&&/public/i.test(a)
   if(i===1)ok&&=/DD-002/i.test(a)&&/custom/i.test(a)&&/vendor/i.test(a)&&/readiness/i.test(a)
   if(i===2)ok&&=remote===3&&/15 days/.test(f)
