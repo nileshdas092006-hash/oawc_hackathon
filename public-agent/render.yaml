@@ -43,6 +43,16 @@
           "path": "/*.json",
           "name": "Cache-Control",
           "value": "no-cache"
+        },
+        {
+          "path": "/.well-known/*.json",
+          "name": "Access-Control-Allow-Origin",
+          "value": "*"
+        },
+        {
+          "path": "/.well-known/*.json",
+          "name": "Cache-Control",
+          "value": "no-cache"
         }
       ]
     },
@@ -87,6 +97,16 @@
         },
         {
           "path": "/*.json",
+          "name": "Cache-Control",
+          "value": "no-cache"
+        },
+        {
+          "path": "/.well-known/*.json",
+          "name": "Access-Control-Allow-Origin",
+          "value": "*"
+        },
+        {
+          "path": "/.well-known/*.json",
           "name": "Cache-Control",
           "value": "no-cache"
         }

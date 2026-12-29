@@ -1,12 +1,47 @@
 /* Appended to the room's own stylesheet at build time. */
+header{gap:16px;flex-wrap:wrap}
 header .compact{color:var(--gold);text-decoration:none}
-.hero{padding:6vh 0}
-.hero p{margin-bottom:16px}
+.app-nav{display:flex;gap:6px;flex-wrap:wrap}
+.nav-tab{padding:8px 14px;border-radius:8px;font-size:14px;color:var(--faint);border:1px solid transparent;background:transparent;transition:background .15s,color .15s,border-color .15s}
+.nav-tab:hover{color:#fff;background:#ffffff0d}
+.nav-tab.active{color:var(--gold);border-color:#ffd18f55;background:#ffd18f12}
+.tab-panel[hidden]{display:none!important}
+.hero{padding:4vh 0 2.5vh}
+.compact-hero p{margin-bottom:10px;max-width:640px}
 .card{overflow-wrap:anywhere}
 .stack{gap:14px}
+.wrap-row{flex-wrap:wrap;gap:10px}
+.grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.mini-card{border:1px solid var(--stroke);background:#0a152380;border-radius:12px;padding:14px}
+.mini-card strong{display:block;margin-bottom:6px;color:#edf6ff}
+.mini-card p{font-size:13px}
+.timeline-strip{margin-bottom:20px;padding:18px 22px;display:grid;gap:10px}
+.tl-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.tl-gap{font-size:13px;font-weight:600;color:var(--gold);background:#ffd18f14;border:1px solid #ffd18f40;padding:3px 10px;border-radius:99px}
+.tl-bars{display:grid;gap:8px}
+.tl-row{display:grid;grid-template-columns:160px 1fr;gap:12px;align-items:center;font-size:13px;color:#cddbe8}
+.tl-track{height:24px;background:#07121e;border:1px solid var(--stroke);border-radius:99px;overflow:hidden}
+.tl-bar{height:100%;display:flex;align-items:center;justify-content:flex-end;padding-right:10px;font-size:12px;font-weight:600;border-radius:99px;color:#08121f}
+.tl-bar.target{background:var(--accent)}
+.tl-bar.ready{background:var(--gold)}
+.pill-badge{font-size:12px;font-weight:600;padding:5px 11px;border-radius:99px;border:1px solid #86e7c550;background:#86e7c514;color:var(--mint);width:fit-content}
+.pill-badge.warn{border-color:#ffd18f55;background:#ffd18f14;color:var(--gold)}
+.pill-badge.bad{border-color:#ff9b8f55;background:#ff9b8f14;color:#ffc7bd}
+.chip-row{display:flex;flex-wrap:wrap;gap:8px}
+.chip-btn{font-size:12px;padding:6px 11px;border-radius:99px;border:1px solid var(--stroke);background:#0c1928;color:#d6e7f7;text-decoration:none;cursor:pointer}
+.chip-btn:hover{border-color:var(--gold);color:var(--gold)}
+.cite-chip{font-size:12px;padding:4px 9px;border-radius:6px;border:1px solid #86e7c545;background:#86e7c510;color:var(--mint)}
+.advisory{font-size:13px;padding:10px 14px;border-radius:8px;border:1px solid #ffd18f45;background:#ffd18f12;color:var(--gold)}
+.verify-bar{font-size:12px;padding:6px 12px;border-radius:8px;border:1px solid #86e7c540;background:#86e7c50d;color:var(--mint);width:fit-content}
+.verify-bar.partial{border-color:#ffd18f45;background:#ffd18f12;color:var(--gold)}
+.cap-list{list-style:none;padding:0;margin:0;display:grid;gap:8px;font-size:14px}
+.cap-ok::before{content:"✓ ";color:var(--mint);font-weight:700}
+.cap-no::before{content:"✕ ";color:#ff9b8f;font-weight:700}
+.json-box{margin:0;max-height:290px;overflow:auto;font:12px/1.45 Consolas,monospace;background:#07121e;border:1px solid var(--stroke);border-radius:10px;padding:12px;color:#cde4f7;white-space:pre-wrap}
 article .primary#guide{justify-self:start}
 #mode,aside .eyebrow,.hero .eyebrow{color:var(--gold)}
-#chat textarea{min-height:98px;margin-bottom:14px}
+#chat textarea{min-height:98px;margin-bottom:14px;background:#07121e;color:#f0f7ff;border:1px solid #33485d;border-radius:9px;padding:12px;width:100%;font:inherit}
 aside input,aside select{background:#110f19;color:inherit;border:1px solid var(--stroke);border-radius:9px;padding:12px;width:100%;min-width:0}
 aside input,aside select,#custom input{margin:0}
 #custom input{margin-top:8px}
@@ -15,7 +50,8 @@ ol{margin:0;padding-left:22px;line-height:1.8}
 li::marker{color:var(--gold)}
 .muted,aside p,#availability{font-size:14px}
 #response,#finding{white-space:pre-wrap}
-#response:not(:empty),#finding{border-left:2px solid var(--gold);padding:10px 16px;background:#ffd19c09}
+#response:not(:empty),#finding{border-left:2px solid var(--gold);padding:10px 16px;background:#ffd19c09;border-radius:0 8px 8px 0}
 dialog.card{width:min(460px,94vw);color:inherit}
 dialog::backdrop{background:#000b}
-@media(max-width:560px){header .compact{padding:8px;font-size:12px}.hero h1{font-size:36px}}
+@media(max-width:820px){.grid-2,.grid-3{grid-template-columns:1fr}.tl-row{grid-template-columns:1fr;gap:4px}}
+@media(max-width:560px){header{height:auto;padding:12px 5%}.hero h1{font-size:34px}}

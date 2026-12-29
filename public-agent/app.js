@@ -1,7 +1,9 @@
 import {allowComparison} from './site-actions.js'
 import {Engine} from './runtime/engine.js'
 import {schedule,peer,policy,facts,files,guide} from './profiles.mjs'
-import {compareWindows,destination,presets,topic,scope,blocked,intent,plain} from './public.mjs'
+import {compareWindows,destination,presets,SUGGESTIONS,scope,blocked,intent,plain} from './public.mjs'
+import {inspectInput} from './guard.mjs'
+import {verifyGroundedAnswer,extractStructuredReply} from './evidence.mjs'
 import {validateData} from './runtime/actions.js'
 const site=document.body.dataset.site, main=site==='guide'
 if(!main){
@@ -39,9 +41,10 @@ function clear(){
  if(dialog.open)dialog.close('decline')
  session?.destroy();session=null
  token='';route=null
- for(const id of ['question','key'])el(id).value=''
- for(const id of ['response','events','finding'])say(id,'')
- el('finding').hidden=true
+ for(const id of ['question','key'])if(el(id))el(id).value=''
+ for(const id of ['response','events','finding','advisory','verifyBar'])if(el(id))say(id,'')
+ for(const id of ['finding','advisory','verifyBar','citations','followups'])if(el(id))el(id).hidden=true
+ if(el('guardBadge')){el('guardBadge').textContent='3-Tier Guard · Ready';el('guardBadge').className='pill-badge'}
  say('mode','On-Device Gemini Nano')
  lock(false)
 }
@@ -67,8 +70,10 @@ el('use').onclick=()=>{
  const key=el('key').value.trim(), provider=el('provider').value
  try{
   const next=destination(provider,el('endpoint').value.trim(),el('model').value.trim())
-  if(!/^[!-~]{1,512}$/.test(key)||key.startsWith('otk_v1_eu_')||
-   (key.startsWith('otk_')&&next.base!==presets.otari[0])||
+  const isEuKey=key.startsWith('otk_v1_eu_')
+  if(!/^[!-~]{1,512}$/.test(key)||
+   (isEuKey&&next.base!==presets.otari_eu?.[0])||
+   (!isEuKey&&key.startsWith('otk_')&&next.base!==presets.otari[0])||
    (key.startsWith('sk-or-')&&next.base!==presets.openrouter[0])||
    (key.startsWith('sk-ant-')&&new URL(next.base).origin!=='https://api.anthropic.com')||
    (/^sk-(proj|svcacct)-/.test(key)&&new URL(next.base).origin!=='https://api.openai.com'))throw Error()
@@ -222,7 +227,7 @@ class PublicEngine extends Engine{
    for(const call of value.toolCalls){
     const name=call.function.name
     if(!opts.tools.some(t=>t.function.name===name)||call.function.arguments.length>2048)throw Error('Unknown tool')
-    const props=name==='website_get_array_guide'?{}:name.startsWith('website_')?{case_id:{type:'string',enum:['DD-001']}}:{request:{type:'string',minLength:1,maxLength:420}}
+    const props=(name==='website_get_array_guide'||name==='website_get_runtime_facts')?{}:name.startsWith('website_')?{case_id:{type:'string',enum:['DD-001']}}:{request:{type:'string',minLength:1,maxLength:600}}
     validateData({type:'object',properties:props,required:Object.keys(props),additionalProperties:false},JSON.parse(call.function.arguments))
    }
    if(turn.intent!=='compare'&&turn.allowed&&turn.fetched&&opts.messages.some(m=>m.role==='tool'&&m.name==='bank')){
@@ -245,23 +250,54 @@ function workflow(q){
  const name=/dd[ -]?002|library update/i.test(q)?'DD-002 · Library update':/custom/i.test(q)?'Custom fictional case':/dd[ -]?001|log4/i.test(q)?'DD-001 · Log4Shell':'Array'
  return name+'\n'+guide.steps.map((step,i)=>(i+1)+'. '+step).join('\n')
 }
+function renderChips(containerId,items,isPrompt=false){
+ const box=el(containerId);if(!box)return
+ box.textContent=''
+ if(!items?.length){box.hidden=true;return}
+ for(const item of items){
+  const b=document.createElement(isPrompt?'button':'span')
+  if(isPrompt){
+   b.type='button';b.className='chip-btn';b.textContent=item
+   b.onclick=()=>{el('question').value=item;el('question').focus()}
+  }else{
+   b.className='cite-chip';b.textContent=item.label||'Verified source';b.title=item.quote||''
+  }
+  box.append(b)
+ }
+ box.hidden=false
+}
+function showVerify(status,text){
+ const bar=el('verifyBar');if(!bar)return
+ bar.textContent=text;bar.className='verify-bar'+(status==='partial'?' partial':'');bar.hidden=!text
+}
 async function run(mode,text){
  if(busy)return
  if(mode==='guided'){clear();say('availability','Guided Demo · No model or key. Ask agent uses local Nano unless you connect a provider.')}
- let question
+ let question,advisories=[]
  if(mode!=='guided'){
-  try{question=topic(text);if(token&&token.length>10&&text.includes(token))throw Error()}
-  catch{question=false}
-  if(!question){
-   say('events','Checked in this browser · No AI request')
-   say('finding','');el('finding').hidden=true
-   say('response',question===false?blocked:scope)
+  const check=inspectInput(text)
+  const badge=el('guardBadge')
+  if(!check.allowed||(token&&token.length>10&&text.includes(token))){
+   if(badge){badge.textContent='Guard blocked ('+check.tier+') · '+check.ms+'ms';badge.className='pill-badge bad'}
+   say('events','Blocked locally in '+check.ms+'ms · No AI request sent')
+   say('finding','');el('finding').hidden=true;renderChips('citations',[]);renderChips('followups',SUGGESTIONS,true);showVerify('','')
+   say('response',check.allowed?blocked:check.reason)
    return
+  }
+  question=check.text;advisories=check.advisories||[]
+  if(badge){
+   badge.textContent=advisories.length?'Guard advisory · '+check.ms+'ms':'3-Tier Guard · Clean ('+check.ms+'ms)'
+   badge.className='pill-badge'+(advisories.length?' warn':'')
+  }
+  const adv=el('advisory')
+  if(adv){
+   if(advisories.length){adv.textContent='Heads up: '+advisories.map(a=>a.label).join(', ')+' detected. Avoid sharing personal or private desk data in this public chat.';adv.hidden=false}
+   else adv.hidden=true
   }
  }
  const turn={mode,question,intent:mode==='guided'?'guided':intent(question),calls:0,controller:new AbortController()}
  active=turn;lock(true)
- say('events','');say('response','Consulting the public network…');el('finding').hidden=true
+ say('events','');say('response','Consulting the public network…');el('finding').hidden=true;renderChips('citations',[]);renderChips('followups',[]);showVerify('','')
  say('mode',mode==='guided'?'GUIDED · NO MODEL':mode==='cloud'?'Live AI (BYOK)':'On-Device Gemini Nano')
  allowComparison(()=>active===turn&&turn.allowed&&turn.fetched)
  const engine=new PublicEngine({originUrl:location.origin,byokKey:token,routerOverride:route?.base||'',modelOverride:route?.model||''})
@@ -274,22 +310,33 @@ async function run(mode,text){
   if(role)log(role+' · '+(main&&d.agent==='org_policy'?'peer network loaded':'consulted'))
  })
  try{
-  if(mode==='nano'&&await status()!=='available'){say('response','Nano is not ready. Your question stayed here. Try Guided comparison.');return}
+  if(mode==='nano'&&await status()!=='available'){say('response','Nano is not ready. Your question stayed here. Try Guided comparison or connect Live AI.');renderChips('followups',SUGGESTIONS,true);return}
   await engine.loadTop()
-  const answer=await engine.run(question||text)
-  if(typeof answer!=='string'||answer.length>4096)throw Error('Invalid result')
+  const rawAnswer=await engine.run(question||text)
+  if(typeof rawAnswer!=='string'||rawAnswer.length>4096)throw Error('Invalid result')
   if(active!==turn)return
   if(turn.asked&&!turn.fetched)say('response','Policy consultation did not complete. No comparison can be confirmed.')
   else{
-   let result=plain(answer)
+   const structured=extractStructuredReply(rawAnswer)
+   let result=plain(structured?structured.answer:rawAnswer)
    if(main&&turn.intent==='cases'&&/dd[ -]?002/i.test(question)&&/custom/i.test(question)&&
     ![/DD-002/i,/vendor/i,/maintenance/i,/readiness/i,/custom/i,/32/,/3.{1,6}5/].every(re=>re.test(result))){
-    result=caseReference(question)
-    log('Showing public case facts')
+    result=caseReference(question);log('Showing public case facts')
    }
    if(main&&turn.intent==='steps'&&guide.steps.some((_,i)=>!result.split('\n').some(line=>line.trim().startsWith((i+1)+'.')||line.trim().startsWith((i+1)+')')))){
-    result=workflow(question)
-    log('Showing the verified workflow')
+    result=workflow(question);log('Showing the verified workflow')
+   }
+   if(main&&turn.intent==='runtime'&&mode==='guided')result=guide.runtime
+   const checkIds=structured?.citations?.length?structured.citations:(turn.check&&turn.fetched?[{source_id:'DD-001.summary'},{source_id:'POLICY.bank_a'},{source_id:'POLICY.fund_c'},{source_id:'COMPARE.gap'}]:[])
+   const verification=verifyGroundedAnswer(result,checkIds)
+   if(verification.validCitations.length)renderChips('citations',verification.validCitations,false)
+   if(structured?.route==='out_of_scope'){
+    showVerify('verified','Outside Array scope · Suggested questions below')
+    renderChips('followups',structured.suggested_followups.length?structured.suggested_followups:SUGGESTIONS,true)
+   }else if(verification.status==='verified'){
+    showVerify('verified','Verified against '+verification.validCitations.length+' public evidence source(s)')
+   }else if(verification.status==='partial'){
+    showVerify('partial','Partial verification · '+verification.warnings.join(' · '))
    }
    say('response',(turn.limited?'Model rate limit · Showing public reference facts only.\n\n':'')+result)
   }
@@ -298,10 +345,58 @@ async function run(mode,text){
    say('finding',(gap?'Schedule conflict · Day '+target+' is '+gap+' days before vendor testing ends on day '+earliest+'.':'No timing conflict.')+' No date has been approved.')
    el('finding').hidden=false
   }
- }catch{if(active===turn)say('response',turn.limited?'Model rate limit. Try again later or use Guided Demo.':'The public check could not finish. Verify model availability or try the guided comparison. No decision was made.')}
+ }catch{if(active===turn){say('response',turn.limited?'Model rate limit. Try again later or use Guided Demo.':'The public check could not finish. Verify model availability or try the guided comparison. No decision was made.');renderChips('followups',SUGGESTIONS,true)}}
  finally{if(active===turn){allowComparison(()=>false);active=null;lock(false)}}
 }
 el('chat').onsubmit=e=>{e.preventDefault();const q=el('question').value;if(q.trim())run(token?'cloud':'nano',q)}
 el('guide').onclick=()=>run('guided','Compare the public requirements for day 45.')
+// Suggested prompt chips
+for(const btn of document.querySelectorAll('[data-prompt]'))btn.onclick=()=>{el('question').value=btn.dataset.prompt;el('question').focus()}
+// Single-URL 4-tab navigation shell
+const tabs=[...document.querySelectorAll('[data-tab]')]
+function switchTab(name){
+ for(const t of tabs){const on=t.dataset.tab===name;t.classList.toggle('active',on);t.setAttribute('aria-selected',String(on))}
+ for(const p of document.querySelectorAll('.tab-panel'))p.hidden=p.id!=='panel-'+name
+ if(name==='inspector')loadInspector()
+ if(name==='room')checkRoomHealth()
+}
+for(const t of tabs)t.onclick=()=>switchTab(t.dataset.tab)
+for(const j of document.querySelectorAll('[data-jump]'))j.onclick=()=>switchTab(j.dataset.jump)
+// Inspector: display live published OAWC manifest without relaxing window.fetch
+let inspectorLoaded=false
+async function loadInspector(){
+ if(inspectorLoaded)return
+ const dump=el('manifestDump');if(!dump)return
+ try{
+  const res=await fetchWeb('/agent-manifest.json',{credentials:'omit',cache:'no-store'})
+  if(!res.ok)throw Error('HTTP '+res.status)
+  dump.textContent=JSON.stringify(await res.json(),null,2)
+  inspectorLoaded=true
+ }catch{dump.textContent=JSON.stringify(files(site)['agent-manifest.json'],null,2)}
+}
+// Private Room Bridge: non-blocking health indicator (never dumps users onto a blind 502)
+const launchBtn=el('launchRoom')
+const roomUrl=(launchBtn?.dataset.room||launchBtn?.getAttribute('href')||'').replace(/\/$/,'')
+if(launchBtn&&roomUrl)launchBtn.href=roomUrl+'/'
+async function checkRoomHealth(){
+ const badge=el('roomStatus'),hint=el('roomHint'),btn=el('recheckRoom');if(!badge)return
+ const stamp=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',second:'2-digit'})
+ badge.textContent='Checking…';badge.className='pill-badge warn'
+ if(btn){btn.disabled=true;btn.textContent='Checking…'}
+ if(!roomUrl){badge.textContent='Room link not configured';badge.className='pill-badge bad';if(btn){btn.disabled=false;btn.textContent='Recheck status'}return}
+ try{
+  const ctrl=new AbortController();const t=setTimeout(()=>ctrl.abort(),6000)
+  await fetchWeb(new URL('/healthz',roomUrl).href,{mode:'no-cors',credentials:'omit',cache:'no-store',signal:ctrl.signal})
+  clearTimeout(t)
+  badge.textContent='Reachable · '+stamp;badge.className='pill-badge'
+  if(hint)hint.textContent='Coordinator service responded at '+stamp+'. Use fictional data only.'
+ }catch{
+  badge.textContent='Unavailable / waking up · '+stamp;badge.className='pill-badge bad'
+  if(hint)hint.textContent='Could not reach the free-tier room service at '+stamp+' (it may be sleeping or restarting). The public AI Coordinator remains 100% functional.'
+ }finally{
+  if(btn){btn.disabled=false;btn.textContent='Recheck status'}
+ }
+}
+if(el('recheckRoom'))el('recheckRoom').onclick=checkRoomHealth
 addEventListener('pagehide',clear)
 availability()
