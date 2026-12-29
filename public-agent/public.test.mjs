@@ -1,12 +1,15 @@
 import {chromium} from 'playwright'
 import assert from 'node:assert/strict'
-import {compareWindows,destination,topic,presets} from './public.mjs'
+import {compareWindows,destination,topic,presets,plain,scope} from './public.mjs'
 import {peer} from './profiles.mjs'
 import fs from 'node:fs'
 for(const [requested,windows,gap] of [[45,[60],15],[80,[30,72],0],[9,[9],0],[18,[32,42],24]])assert.equal(compareWindows(requested,windows).gap,gap)
 for(const invalid of [null,-1,3.2,'22',Infinity])assert.throws(()=>compareWindows(2,[invalid]))
 for(const target of ['http://example.com','https://user@example.com','https://array-room-nd7f2.onrender.com','https://127.0.0.1','https://example.com/?secret'])assert.throws(()=>destination('custom',target,'abc'))
 assert.throws(()=>topic('x'.repeat(421),true))
+for(const q of ['DD-001 sk-or-v1-1234','Array Bearer abc','Array name@example.org','DD-002 private notes here','Array https://example.org/#invite','Array room code: 2234','Array token=abc','Array my schedule day 5','Array secret_marker','Array #abc','Array private key','Array 123456789','Array min 23','Array invitation: abc','Array sk-proj-123abc'])assert.throws(()=>topic(q))
+assert.equal(topic('3+3 = ??'),null)
+assert.equal(plain('**DD-001** website_compare_schedule()'),'DD-001 public check')
 const host='https://array-guide-nd7f2-63l7.onrender.com'
 const b=await chromium.launch({channel:'chrome',chromiumSandbox:true})
 try{
@@ -35,11 +38,18 @@ for(const site of ['guide','policy']){
   await p.click('#use')
   assert.equal(await p.inputValue('#question'),'')
   assert.equal(await p.inputValue('#key'),'')
-  await p.fill('#question','patch SECRET_EXERCISE_MARKER')
+  assert.equal(await p.isVisible('#nanoNote'),false)
+  for(const q of ['patch SECRET_EXERCISE_MARKER','Array my schedule day 60','3+3 = ??']){
+   await p.fill('#question',q);await p.click('#ask');await p.waitForSelector('#ask:enabled')
+   assert.equal(sent.length,0)
+   if(q==='3+3 = ??')assert.equal(await p.innerText('#response'),scope)
+  }
+  await p.fill('#question','How is the patch verified?')
   await p.click('#ask')
   await p.waitForSelector('#ask:enabled')
   assert.equal(sent.length,1)
   const request=sent.pop()
+  assert.ok(request.body.includes('How is the patch verified?'))
   assert.equal(request.url,base+'/chat/completions')
   assert.ok(request.auth==='Bearer synthetic-test-value')
   assert.ok(!/SECRET_EXERCISE_MARKER|prior question|synthetic-test-value/.test(request.body))
@@ -49,7 +59,7 @@ for(const site of ['guide','policy']){
  invalid=true
  await p.click('#ask');await p.waitForSelector('#ask:enabled')
  assert.match(await p.innerText('#response'),/could not finish/)
- await p.click('#reset')
+ await p.click('#reset');assert.equal(await p.isVisible('#nanoNote'),true)
  assert.equal(await p.innerText('#response'),'')
  console.log(site,'PASS · endpoint isolation, safe rendering, validation, reset')
  await p.close()

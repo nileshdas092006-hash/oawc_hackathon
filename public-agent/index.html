@@ -5,13 +5,13 @@
 <div class="layout"><article class="card stack"><button type="button" class="primary" id="guide">Guided Demo →</button><p class="muted">Scripted walkthrough · No key needed. Uses live public files.</p><hr><small class="eyebrow" id="mode">On-Device Gemini Nano</small><h2>Ask the coordinator</h2>
 <p id="availability" role="status">Checking local model availability…</p>
 <button class="secondary" hidden id="download">Download Gemini Nano</button>
-<form id="chat"><label for="question">Ask about the case, patch or policies. Only the matching public topic reaches AI.</label>
+<form id="chat"><label for="question">Ask a public question about Array. Never include private details, room codes or invitations.</label>
 <textarea maxlength="420" id="question" data-agent-check="input" placeholder="Which policies conflict with day 45?" required></textarea>
 <div class="buttons"><button class="primary" data-agent-check="send" id="ask">Ask agent →</button></div></form>
-<p class="muted">Nano is experimental and may miss dates. Use the code-checked result for decisions.</p>
+<p id="nanoNote" class="muted">Nano is experimental and may miss dates. Use the code-checked result for decisions.</p>
 <div id="response" role="status"></div><p id="finding" hidden></p>
 </article><aside class="card stack"><small class="eyebrow">ACTIVITY &nbsp; / &nbsp; 03 ROLES</small><h2>Agent activity</h2><ol id="events" aria-live="polite"><li>Coordinator · ready</li><li>Maintainer · on request</li><li>Org Policy · permission needed</li></ol>
-<hr><small class="eyebrow">Live AI (BYOK)</small><p id="terms">Connecting clears your conversation. Your browser sends the public topic, instructions, tool results and key directly to the selected provider. No automatic fallback. Credits may be used.</p>
+<hr><small class="eyebrow">Live AI (BYOK)</small><p id="terms">Connecting clears your conversation. Your browser sends your question, instructions, tool results and key directly to the selected provider. No automatic fallback. Credits may be used.</p>
 <label for="provider">Provider</label><select id="provider"><option value="openrouter">OpenRouter</option><option value="otari">Mozilla Otari (US)</option><option value="custom">Custom OpenAI-compatible</option></select>
 <label id="custom" hidden>Trusted HTTPS base URL<input id="endpoint" type="url" maxlength="240" autocomplete="off" placeholder="https://api.openai.com/v1"></label>
 <p id="route"></p><label for="model">Model ID</label><input id="model" maxlength="120" autocomplete="off">
