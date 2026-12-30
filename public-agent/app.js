@@ -4,6 +4,7 @@ import {schedule,peer,policy,facts,files,guide} from './profiles.mjs'
 import {compareWindows,destination,presets,SUGGESTIONS,scope,blocked,intent,plain} from './public.mjs'
 import {inspectInput} from './guard.mjs'
 import {verifyGroundedAnswer,extractStructuredReply} from './evidence.mjs'
+import {verifyAgentPassport,detectProviderFromKey} from './passport.mjs'
 import {validateData} from './runtime/actions.js'
 const site=document.body.dataset.site, main=site==='guide'
 if(!main){
@@ -63,11 +64,25 @@ function select(){
 }
 select()
 el('provider').onchange=select
+function syncProviderForKey(rawKey){
+ const detected=detectProviderFromKey(rawKey)
+ if(detected&&Object.hasOwn(presets,detected)&&el('provider').value!==detected&&el('provider').value!=='custom'){
+  el('provider').value=detected
+  selected=detected
+  el('custom').hidden=true
+  el('endpoint').value=''
+  el('model').value=presets[detected][1]
+  say('route',presets[detected][0])
+ }
+}
 for(const id of ['endpoint','model','key'])el(id).oninput=()=>{
  if(token){const value=el(id).value;clear();el(id).value=value;availability()}
+ if(id==='key')syncProviderForKey(el('key').value)
 }
 el('use').onclick=()=>{
- const key=el('key').value.trim(), provider=el('provider').value
+ const key=el('key').value.trim()
+ syncProviderForKey(key)
+ const provider=el('provider').value
  try{
   const next=destination(provider,el('endpoint').value.trim(),el('model').value.trim())
   const isEuKey=key.startsWith('otk_v1_eu_')
@@ -76,7 +91,9 @@ el('use').onclick=()=>{
    (!isEuKey&&key.startsWith('otk_')&&next.base!==presets.otari[0])||
    (key.startsWith('sk-or-')&&next.base!==presets.openrouter[0])||
    (key.startsWith('sk-ant-')&&new URL(next.base).origin!=='https://api.anthropic.com')||
-   (/^sk-(proj|svcacct)-/.test(key)&&new URL(next.base).origin!=='https://api.openai.com'))throw Error()
+   (/^sk-(proj|svcacct)-/.test(key)&&new URL(next.base).origin!=='https://api.openai.com')||
+   (key.startsWith('gsk_')&&new URL(next.base).origin!=='https://api.groq.com')||
+   (key.startsWith('AIza')&&new URL(next.base).origin!=='https://generativelanguage.googleapis.com'))throw Error()
   clear();token=key;route=next
   say('mode','Live AI (BYOK)')
   el('download').hidden=true
@@ -123,9 +140,26 @@ window.fetch=async(url,init={})=>{
  }
  const profile=JSON.parse(new TextDecoder().decode(bytes.subarray(0,n)))
  verifyDiscoveredProfile(resource,profile)
- if(remote&&resource.endsWith('.network.json'))turn.fetched=true
- // Standalone actions stay local. Remote peers contribute only their read-only network definition.
- if(remote&&resource==='agent-manifest.json')delete profile.actions
+ if(remote&&resource==='agent-manifest.json'){
+  turn.peerManifest=structuredClone(profile)
+  delete profile.actions
+ }
+ if(remote&&resource.endsWith('.network.json')){
+  turn.peerNetwork=profile
+  turn.fetched=true
+  try{
+   const pRes=await fetchWeb(new URL('/.well-known/agent-passport.json',peer),{credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(10000)})
+   if(pRes.ok){
+    const passport=await pRes.json()
+    const check=await verifyAgentPassport(passport,turn.peerManifest||null,turn.peerNetwork)
+    if(!check.valid)throw Error('Peer passport failed: '+check.reason)
+    turn.passport=check
+    log('Org Policy · ES256 passport verified ('+check.fingerprint+')')
+   }
+  }catch(err){
+   if(String(err?.message||'').startsWith('Peer passport failed'))throw err
+  }
+ }
  return Response.json(profile)
 }
 function verifyDiscoveredProfile(resource,profile){
@@ -166,10 +200,10 @@ async function local(turn,{messages,tools}){
  const seen=messages.filter(m=>m.role==='tool').map(m=>m.name)
  const remaining=names.filter(n=>!seen.includes(n)&&['bank','maintainer','website_get_array_guide','website_get_public_case','website_get_public_policy'].includes(n))
  if(turn.mode==='guided'){
-  if(names.includes('website_get_public_policy'))return remaining.length?invoke('website_get_public_policy'):reply(policy)
+  if(names.includes('website_get_public_policy'))return !main&&remaining.length?invoke('website_get_public_policy'):reply(policy)
   const next=['website_get_public_case','maintainer','bank'].find(x=>remaining.includes(x))
   if(next)return invoke(next,next==='website_get_public_case'?{case_id:'DD-001'}:{request})
-  if(!names.length)return reply(policy)
+  if(!names.includes('website_get_public_case'))return reply(policy)
   if(!seen.includes('website_get_public_case'))throw Error('Missing case')
   if(!names.includes('bank'))return reply(facts)
   const results=messages.filter(m=>m.role==='tool')
@@ -340,12 +374,14 @@ async function run(mode,text){
    const {target,earliest,gap}=compareWindows(schedule.target,[schedule.ready])
    say('finding',(gap?'Schedule conflict · Day '+target+' is '+gap+' days before vendor testing ends on day '+earliest+'.':'No timing conflict.')+' No date has been approved.')
    el('finding').hidden=false
-   renderCruseComparison(target,earliest,gap)
+   renderCruseComparison(target,earliest,gap,turn.passport||null)
+  }else if(main&&['architecture','runtime','steps'].includes(turn.intent)){
+   renderCruseBoundary()
   }
  }catch{if(active===turn){say('response',turn.limited?'Model rate limit. Try again later or use Guided Demo.':'The public check could not finish. Verify model availability or try the guided comparison. No decision was made.');renderChips('followups',SUGGESTIONS,true)}}
  finally{if(active===turn){allowComparison(()=>false);active=null;lock(false)}}
 }
-function renderCruseComparison(target,earliest,gap){
+function renderCruseComparison(target,earliest,gap,passport){
  const box=el('cruseCard');if(!box)return
  box.textContent=''
  const title=document.createElement('small');title.className='eyebrow';title.textContent='CRUSE WIDGET · DD-001 PUBLIC SCHEDULE COMPARISON'
@@ -361,21 +397,59 @@ function renderCruseComparison(target,earliest,gap){
  ]
  for(const r of rows){const tr=document.createElement('tr');for(const cell of r){const td=document.createElement('td');td.textContent=cell;tr.append(td)};tbody.append(tr)}
  table.append(thead,tbody)
- box.append(title,table);box.hidden=false
+ box.append(title,table)
+ if(passport?.valid){
+  const badge=document.createElement('span');badge.className='pill-badge'
+  badge.textContent='Peer ES256 Passport Verified · key '+passport.fingerprint+' · SHA-256 matched'
+  box.append(badge)
+ }
+ box.hidden=false
+}
+function renderCruseBoundary(){
+ const box=el('cruseCard');if(!box)return
+ box.textContent=''
+ const title=document.createElement('small');title.className='eyebrow';title.textContent='CRUSE WIDGET · ZERO-PRIVILEGE AI BOUNDARY'
+ const grid=document.createElement('div');grid.className='cruse-grid'
+ const items=[
+  ['Pre-Flight Guard','3-tier regex, Luhn & Shannon entropy blocks secrets locally (<2ms, 0 network egress).'],
+  ['Peer Consent','Cross-origin Org Policy consultation requires single-use user consent + ES256 passport check.'],
+  ['Private Vault','Groth16 ZK, BFV & Z3 run on isolated COOP/COEP origins with zero LLM access.']
+ ]
+ for(const [heading,desc] of items){
+  const card=document.createElement('div');card.className='mini-card'
+  const s=document.createElement('strong');s.textContent=heading
+  const p=document.createElement('p');p.className='muted';p.textContent=desc
+  card.append(s,p);grid.append(card)
+ }
+ box.append(title,grid);box.hidden=false
 }
 el('chat').onsubmit=e=>{e.preventDefault();const q=el('question').value;if(q.trim())run(token?'cloud':'nano',q)}
 el('guide').onclick=()=>run('guided','Compare the public requirements for day 45.')
 if(el('testGuard'))el('testGuard').onclick=()=>{const sample='Can we share sk-or-v1-99887766554433221100 and lead@bank-a.example for DD-001?';el('question').value=sample;run('nano',sample)}
+let lastSandboxJson=''
+function clampDay(id,fallback){const n=parseInt(el(id)?.value,10);return Number.isSafeInteger(n)&&n>=1&&n<=90?n:fallback}
+if(el('presetOverlap'))el('presetOverlap').onclick=()=>{if(el('bankMin'))el('bankMin').value=42;if(el('bankMax'))el('bankMax').value=65;if(el('fundMin'))el('fundMin').value=60;if(el('fundMax'))el('fundMax').value=75;el('runSandbox')?.click()}
+if(el('presetConflict'))el('presetConflict').onclick=()=>{if(el('bankMin'))el('bankMin').value=42;if(el('bankMax'))el('bankMax').value=55;if(el('fundMin'))el('fundMin').value=60;if(el('fundMax'))el('fundMax').value=75;el('runSandbox')?.click()}
+if(el('downloadReceipt'))el('downloadReceipt').onclick=()=>{
+ if(!lastSandboxJson)return
+ const blob=new Blob([lastSandboxJson],{type:'application/json'})
+ const url=URL.createObjectURL(blob),a=document.createElement('a')
+ a.href=url;a.download='array-dd001-signed-receipt.json';a.click()
+ setTimeout(()=>URL.revokeObjectURL(url),1000)
+}
 if(el('runSandbox'))el('runSandbox').onclick=async()=>{
- const statusBadge=el('sandboxStatus'),out=el('sandboxReceipt')
+ const statusBadge=el('sandboxStatus'),out=el('sandboxReceipt'),dl=el('downloadReceipt')
  if(!statusBadge||!out)return
+ const bMin=clampDay('bankMin',42),bMax=Math.max(bMin,clampDay('bankMax',65))
+ const fMin=clampDay('fundMin',60),fMax=Math.max(fMin,clampDay('fundMax',75))
  statusBadge.textContent='Computing P-256 proofs…';statusBadge.className='pill-badge warn'
  try{
   const enc=s=>new TextEncoder().encode(s)
   const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')
-  const bankWindow=[42,65],fundWindow=[60,75],targetDay=schedule.target
+  const bankWindow=[bMin,bMax],fundWindow=[fMin,fMax],targetDay=schedule.target
   const earliestCommon=Math.max(bankWindow[0],fundWindow[0])
   const latestCommon=Math.min(bankWindow[1],fundWindow[1])
+  const overlap=earliestCommon<=latestCommon
   const bankSalt=hex(crypto.getRandomValues(new Uint8Array(12)))
   const fundSalt=hex(crypto.getRandomValues(new Uint8Array(12)))
   const bankCommit=hex(await crypto.subtle.digest('SHA-256',enc(JSON.stringify({desk:'Bank A',window:bankWindow,salt:bankSalt}))))
@@ -383,17 +457,19 @@ if(el('runSandbox'))el('runSandbox').onclick=async()=>{
   const keyAlg={name:'ECDSA',namedCurve:'P-256'}
   const bankKey=await crypto.subtle.generateKey(keyAlg,false,['sign','verify'])
   const fundKey=await crypto.subtle.generateKey(keyAlg,false,['sign','verify'])
-  const statement={case_id:'DD-001',maintainer_target_day:targetDay,earliest_common_day:earliestCommon,overlap_exists:earliestCommon<=latestCommon,bank_a_commitment_sha256:bankCommit,fund_c_commitment_sha256:fundCommit,raw_schedules_disclosed:false,verified_at:new Date().toISOString()}
+  const statement={case_id:'DD-001',maintainer_target_day:targetDay,earliest_common_day:overlap?earliestCommon:null,overlap_exists:overlap,outcome:overlap?'COMMON_WINDOW_FOUND':'NO_COMMON_WINDOW_ESCALATE',bank_a_commitment_sha256:bankCommit,fund_c_commitment_sha256:fundCommit,raw_schedules_disclosed:false,verified_at:new Date().toISOString()}
   const payload=enc(JSON.stringify(statement))
   const bankSig=await crypto.subtle.sign({name:'ECDSA',hash:'SHA-256'},bankKey.privateKey,payload)
   const fundSig=await crypto.subtle.sign({name:'ECDSA',hash:'SHA-256'},fundKey.privateKey,payload)
   const bankOk=await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},bankKey.publicKey,bankSig,payload)
   const fundOk=await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},fundKey.publicKey,fundSig,payload)
   if(!bankOk||!fundOk)throw Error('Signature check failed')
-  out.textContent=JSON.stringify({...statement,signatures:{bank_a_es256:hex(bankSig).slice(0,32)+'…',fund_c_es256:hex(fundSig).slice(0,32)+'…',both_verified:true}},null,2)
+  lastSandboxJson=JSON.stringify({...statement,signatures:{bank_a_es256:hex(bankSig).slice(0,32)+'…',fund_c_es256:hex(fundSig).slice(0,32)+'…',both_verified:true}},null,2)
+  out.textContent=lastSandboxJson
   out.hidden=false
-  statusBadge.textContent='Verified · Earliest Common Day '+earliestCommon+' (Raw Windows Hidden)'
-  statusBadge.className='pill-badge'
+  if(dl)dl.hidden=false
+  statusBadge.textContent=overlap?'Verified · Earliest Common Day '+earliestCommon+' (Raw Windows Hidden)':'Verified · No Common Window (Escalate to Rules Review)'
+  statusBadge.className='pill-badge'+(overlap?'':' warn')
  }catch{
   statusBadge.textContent='WebCrypto unavailable';statusBadge.className='pill-badge bad'
  }
@@ -410,16 +486,31 @@ function switchTab(name){
 }
 for(const t of tabs)t.onclick=()=>switchTab(t.dataset.tab)
 for(const j of document.querySelectorAll('[data-jump]'))j.onclick=()=>switchTab(j.dataset.jump)
-// Inspector: display live published OAWC manifest without relaxing window.fetch
+// Inspector: display live published OAWC manifest & verify ES256 passport without relaxing window.fetch
 let inspectorLoaded=false
 async function loadInspector(){
  if(inspectorLoaded)return
- const dump=el('manifestDump');if(!dump)return
+ const dump=el('manifestDump'),pBadge=el('passportBadge');if(!dump)return
  try{
   const res=await fetchWeb('/agent-manifest.json',{credentials:'omit',cache:'no-store'})
   if(!res.ok)throw Error('HTTP '+res.status)
-  dump.textContent=JSON.stringify(await res.json(),null,2)
+  const manifest=await res.json()
+  dump.textContent=JSON.stringify(manifest,null,2)
   inspectorLoaded=true
+  if(pBadge){
+   const netUrl=manifest.networks?.[0]?.hocon
+   const [pRes,nRes]=await Promise.all([
+    fetchWeb('/.well-known/agent-passport.json',{credentials:'omit',cache:'no-store'}),
+    netUrl?fetchWeb(netUrl,{credentials:'omit',cache:'no-store'}):Promise.resolve(null)
+   ])
+   if(pRes.ok){
+    const passport=await pRes.json()
+    const netObj=nRes&&nRes.ok?await nRes.json():null
+    const check=await verifyAgentPassport(passport,manifest,netObj)
+    pBadge.textContent=check.valid?'ES256 Passport Verified · key '+check.fingerprint+' · SHA-256 matched':'ES256 Passport Failed · '+check.reason
+    pBadge.className='pill-badge'+(check.valid?'':' bad')
+   }
+  }
  }catch{dump.textContent=JSON.stringify(files(site)['agent-manifest.json'],null,2)}
 }
 // Private Room Bridge: non-blocking health indicator (never dumps users onto a blind 502)

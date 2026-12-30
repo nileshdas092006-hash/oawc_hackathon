@@ -1,0 +1,92 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>oawc-browser-guard · Live Community Playground</title><link rel="stylesheet" href="./style.css"><script type="module" src="./playground.js"></script></head>
+<body>
+<header>
+  <div class="brand"><svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><ellipse cx="18" cy="18" rx="16" ry="7" transform="rotate(-40 18 18)"/><ellipse cx="18" cy="18" rx="16" ry="7" transform="rotate(40 18 18)"/><circle cx="18" cy="18" r="2.6" fill="currentColor"/><circle cx="29" cy="8" r="2" fill="currentColor"/></svg>oawc-browser-guard</div>
+  <nav class="app-nav" aria-label="Playground navigation">
+    <a class="nav-tab" href="./">← Back to Array Coordinator</a>
+    <a class="nav-tab active" href="./playground.html">Live Playground</a>
+  </nav>
+</header>
+<main>
+  <div class="hero compact-hero">
+    <small class="eyebrow">OPEN-SOURCE COMMUNITY TOOLKIT &nbsp; / &nbsp; MIT LICENSE &nbsp; / &nbsp; ZERO DEPENDENCIES</small>
+    <h1>Drop-in safety &amp; trust<br>for any OAWC site.</h1>
+    <p>Test Array's reusable <code>oawc-browser-guard</code> ESM toolkit live in your browser: 3-tier pre-flight secret firewall, client-side hallucination verifier, and WebCrypto ES256 Agent Passport verification.</p>
+  </div>
+
+  <div class="stack">
+    <article class="card stack">
+      <div class="row wrap-row">
+        <div>
+          <small class="eyebrow">MODULE 1 &nbsp; / &nbsp; PRE-FLIGHT EGRESS FIREWALL</small>
+          <h2>Test 3-Tier Secret &amp; PII Blocking</h2>
+        </div>
+        <span class="pill-badge" id="pgGuardBadge">Ready · 0 network requests</span>
+      </div>
+      <div class="chip-row" aria-label="Attack presets">
+        <button type="button" class="chip-btn" data-sample="Please send sk-or-v1-99887766554433221100 to the model">OpenRouter key</button>
+        <button type="button" class="chip-btn" data-sample="Use otk_v1_eu_99887766554433221100 for EU routing">Otari EU key</button>
+        <button type="button" class="chip-btn" data-sample="Email the draft to security@bank-a.example">Email PII</button>
+        <button type="button" class="chip-btn" data-sample="room_code: X9kP2mQ8zL4w">High-entropy token</button>
+        <button type="button" class="chip-btn" data-sample="What is the API key policy for Mozilla Otari and how does BYOK work?">Clean security question</button>
+      </div>
+      <textarea id="pgInput" maxlength="600" placeholder="Type any prompt or click a preset above to test local blocking…">Please send sk-or-v1-99887766554433221100 to the model</textarea>
+      <div class="buttons">
+        <button type="button" class="primary" id="pgRunGuard">Inspect locally →</button>
+      </div>
+      <pre class="json-box" id="pgGuardOut">Click "Inspect locally" to view the sub-millisecond verdict…</pre>
+    </article>
+
+    <div class="grid-2">
+      <article class="card stack">
+        <div class="row wrap-row">
+          <div>
+            <small class="eyebrow">MODULE 2 &nbsp; / &nbsp; EVIDENCE VERIFIER</small>
+            <h2>Catch Hallucinated Numbers</h2>
+          </div>
+          <span class="pill-badge" id="pgEvBadge">Ready</span>
+        </div>
+        <textarea id="pgReply" maxlength="600">Maintainer targets day 45 while Fund C finishes testing on day 60, and Bank A approved day 99.</textarea>
+        <div class="buttons">
+          <button type="button" class="primary" id="pgRunEvidence">Verify against citations →</button>
+        </div>
+        <pre class="json-box" id="pgEvOut">Click "Verify against citations" to audit numeric claims…</pre>
+      </article>
+
+      <article class="card stack">
+        <div class="row wrap-row">
+          <div>
+            <small class="eyebrow">MODULE 3 &nbsp; / &nbsp; ES256 AGENT PASSPORT</small>
+            <h2>Verify Live Signed Passports</h2>
+          </div>
+          <span class="pill-badge" id="pgPassBadge">WebCrypto ES256 · Ready</span>
+        </div>
+        <p class="muted">Fetches the live <code>agent-manifest.json</code>, network JSON, and <code>.well-known/agent-passport.json</code> from this site and the Org Policy peer, then verifies each ECDSA P-256 signature and SHA-256 digest in your browser.</p>
+        <div class="buttons">
+          <button type="button" class="primary" id="pgRunPassport">Verify live passports →</button>
+        </div>
+        <pre class="json-box" id="pgPassOut">Click "Verify live passports" to run WebCrypto ES256 checks…</pre>
+      </article>
+    </div>
+
+    <article class="card stack">
+      <div class="row wrap-row">
+        <div>
+          <small class="eyebrow">REUSABILITY &nbsp; / &nbsp; DROP-IN FOR ANY OAWC SITE</small>
+          <h2>5-Line Integration Snippet</h2>
+        </div>
+        <button type="button" class="secondary" id="pgCopy">Copy snippet</button>
+      </div>
+      <pre class="json-box" id="pgSnippet">import { inspectInput, createGuardedFetch, verifyGroundedAnswer, verifyAgentPassport } from 'oawc-browser-guard'
+
+const check = inspectInput(userPrompt)
+if (!check.allowed) throw new Error(check.reason) // Blocked locally in &lt;1ms
+
+window.fetch = createGuardedFetch({ apiKey: visitorByokKey })
+const trust = await verifyAgentPassport(peerPassport, peerManifest, peerNetwork)
+const audit = verifyGroundedAnswer(llmReply, citations)</pre>
+    </article>
+  </div>
+</main>
+<footer><span>oawc-browser-guard · MIT License · Part of Array (Open Agentic Web Challenge)</span><a href="./">Return to Array</a></footer>
+</body></html>

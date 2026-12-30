@@ -47,15 +47,25 @@ for(const site of ['guide','policy']){
   assert.equal(receipt.earliest_common_day,60)
   assert.equal(receipt.raw_schedules_disclosed,false)
   assert.equal(receipt.signatures.both_verified,true)
+  await p.click('#presetConflict')
+  await p.waitForFunction(()=>JSON.parse(document.getElementById('sandboxReceipt').innerText).overlap_exists===false)
+  const conflictReceipt=JSON.parse(await p.innerText('#sandboxReceipt'))
+  assert.equal(conflictReceipt.outcome,'NO_COMMON_WINDOW_ESCALATE')
   const roomHref=await p.getAttribute('#launchRoom','href')
   assert.ok(roomHref&&roomHref.startsWith('https://')&&roomHref.includes('array-room-nd7f2'))
   await p.click('[data-tab="inspector"]')
   assert.equal(await p.isVisible('#panel-inspector'),true)
+  await p.waitForFunction(()=>/ES256 Passport Verified/.test(document.getElementById('passportBadge').innerText))
   await p.click('[data-tab="coordinator"]')
   assert.equal(await p.isVisible('#ask'),true)
   await p.click('#testGuard')
   assert.match(await p.innerText('#guardBadge'),/Guard blocked/)
   assert.equal(sent.length,0)
+  // Auto-provider detection: typing sk-or- while Otari is selected switches to OpenRouter without manual dropdown change
+  await p.selectOption('#provider','otari')
+  await p.fill('#key','sk-or-v1-autotest1234567890')
+  assert.equal(await p.inputValue('#provider'),'openrouter')
+  await p.click('#reset')
  }
  for(const provider of ['otari_eu','otari','openrouter','openai','custom']){
   const base=presets[provider][0]||'https://example.org/v1'

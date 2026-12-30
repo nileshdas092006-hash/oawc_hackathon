@@ -1,16 +1,31 @@
 {
   "name": "oawc-browser-guard",
-  "version": "1.0.0",
-  "description": "Zero-dependency client-side pre-flight secret firewall (3-tier regex, Luhn, Shannon entropy) and groundedness citation verifier for Open Agentic Web (OAWC) websites.",
+  "version": "1.1.0",
+  "description": "Zero-dependency browser-native security & trust toolkit for Open Agentic Web (OAWC) sites: 3-tier pre-flight secret firewall, guarded fetch wrapper, client-side citation/hallucination verifier, and WebCrypto ES256 Agent Passport verifier.",
   "type": "module",
   "main": "./index.mjs",
+  "files": [
+    "index.mjs",
+    "guard.mjs",
+    "evidence.mjs",
+    "passport.mjs",
+    "README.md",
+    "LICENSE"
+  ],
   "exports": {
     ".": "./index.mjs",
     "./guard": "./guard.mjs",
-    "./evidence": "./evidence.mjs"
+    "./evidence": "./evidence.mjs",
+    "./passport": "./passport.mjs"
   },
   "scripts": {
-    "test": "node --test test.mjs"
+    "test": "node --test test.mjs",
+    "bench": "node bench.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/nileshdas092006-hash/oawc_hackathon",
+    "directory": "packages/oawc-browser-guard"
   },
   "keywords": [
     "open-agentic-web",
@@ -20,7 +35,10 @@
     "privacy",
     "browser-guard",
     "pii",
-    "hallucination-check"
+    "hallucination-check",
+    "agent-passport",
+    "webcrypto",
+    "es256"
   ],
   "license": "MIT"
 }

@@ -100,3 +100,36 @@ export function inspectInput(rawText){
 
  return {allowed:true,tier:'clean',text,advisories,ms:elapsed()}
 }
+
+// Drop-in fetch wrapper for any Open Agentic Web (OAWC) site using BYOK / Otari / OpenRouter.
+// Inspects JSON chat completion message payloads before network egress and blocks secret leaks locally.
+export function createGuardedFetch(options={}){
+ const baseFetch=options.fetch||globalThis.fetch?.bind(globalThis)
+ const onBlock=typeof options.onBlock==='function'?options.onBlock:null
+ const blockedKey=typeof options.apiKey==='string'?options.apiKey:''
+ return async function guardedFetch(url,init={}){
+  if((init.method||'GET').toUpperCase()==='POST'&&typeof init.body==='string'){
+   if(blockedKey&&blockedKey.length>10&&init.body.includes(blockedKey)){
+    const verdict={allowed:false,tier:'tier1_key_echo',code:'byok_key_in_body',reason:'Blocked visitor API key from being echoed inside the LLM request body.',advisories:[],ms:0}
+    if(onBlock)onBlock(verdict,url)
+    throw new Error(verdict.reason)
+   }
+   try{
+    const parsed=JSON.parse(init.body)
+    const msgs=Array.isArray(parsed?.messages)?parsed.messages:[]
+    for(const m of msgs){
+     if(m?.role==='user'&&typeof m.content==='string'){
+      const verdict=inspectInput(m.content)
+      if(!verdict.allowed){
+       if(onBlock)onBlock(verdict,url)
+       throw new Error(verdict.reason)
+      }
+     }
+    }
+   }catch(err){
+    if(err?.message&&err.message.includes('Blocked')||err?.message?.includes('remove it')||err?.message?.includes('credential'))throw err
+   }
+  }
+  return baseFetch(url,init)
+ }
+}

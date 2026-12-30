@@ -55,7 +55,7 @@ fs.writeFileSync(out+'/.well-known/agentic-web.json',JSON.stringify({
   fs.writeFileSync(target,data)
  }
  fs.writeFileSync(out+'/index.html',fs.readFileSync('index.html','utf8').replace('data-site="guide"','data-site="'+site+'"').replace('id="launchRoom"','id="launchRoom" href="'+roomOrigin+'/" data-room="'+roomOrigin+'"'))
- for(const name of ['public.mjs','app.js','profiles.mjs','site-actions.js','guard.mjs','evidence.mjs'])fs.copyFileSync(name,out+'/'+name)
+ for(const name of ['public.mjs','app.js','profiles.mjs','site-actions.js','guard.mjs','evidence.mjs','passport.mjs','playground.html','playground.js'])if(fs.existsSync(name))fs.copyFileSync(name,out+'/'+name)
  fs.writeFileSync(out+'/style.css',fs.readFileSync('../web/style.css','utf8')+'\n'+fs.readFileSync('style.css','utf8'))
  fs.copyFileSync('../web/alma.jpg',out+'/alma.jpg')
  fs.copyFileSync('../LICENSE-agentic-web',out+'/LICENSE-agentic-web')

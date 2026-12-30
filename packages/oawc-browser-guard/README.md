@@ -1,34 +1,38 @@
 # oawc-browser-guard
 
-Zero-dependency browser-native **pre-flight secret firewall** and **client-side citation & numeric hallucination verifier** built for the [Open Agentic Web Challenge](https://cognizant-agenticweb.devpost.com/).
+Zero-dependency, browser-native **security & trust toolkit** built for the Open Agentic Web Challenge and released under the **MIT License** for any Open Agentic Web (OAWC) site to reuse.
 
-Any static Open Agentic Web site can drop this module in front of its BYOK / Mozilla Otari / OpenRouter LLM calls to guarantee that API keys, emails, invite URLs, payment numbers, and high-entropy credentials **never leave the visitor's browser**.
+Any static OAWC website using BYOK (Mozilla Otari US/EU, OpenRouter, OpenAI, Anthropic, Gemini, Groq) or Neuro SAN can drop this pure-ESM package in front of its agent runtime to get:
+
+1. **3-Tier Pre-Flight Secret Firewall (`inspectInput`, `createGuardedFetch`)** — blocks API keys, JWTs, PEM blocks, emails, invite URLs, Luhn payment cards, and labeled high-entropy tokens locally in **<1 ms** with **zero network egress**.
+2. **Client-Side Evidence & Hallucination Verifier (`verifyGroundedAnswer`)** — cross-checks LLM replies and numeric claims against retrieved public tool citations.
+3. **WebCrypto ECDSA P-256 Agent Passport Verifier (`verifyAgentPassport`, `detectProviderFromKey`)** — cryptographically verifies a peer site's `.well-known/agent-passport.json` (ES256 signature + SHA-256 digest of `agent-manifest.json` and `*.network.json`) without brittle byte-pinning.
 
 ## 5-Line Drop-In Integration
 
 ```js
-import { inspectInput, verifyGroundedAnswer } from 'oawc-browser-guard'
+import { inspectInput, createGuardedFetch, verifyGroundedAnswer, verifyAgentPassport } from 'oawc-browser-guard'
 
 const check = inspectInput(userPrompt)
-if (!check.allowed) throw new Error(check.reason) // Blocked locally in <2ms, zero network egress
+if (!check.allowed) throw new Error(check.reason) // Blocked locally in <1ms, zero network egress
 
+window.fetch = createGuardedFetch({ apiKey: visitorByokKey }) // Blocks secret leaks in any POST body
+
+const passportCheck = await verifyAgentPassport(peerPassportJson, peerManifestJson, peerNetworkJson)
 const audit = verifyGroundedAnswer(llmReply, retrievedCitations)
-console.log(audit.status, audit.validCitations, audit.warnings)
 ```
 
-## Measured Performance (Node 24 / Chrome, Zero Dependencies)
-
-| Test Case | Tier Triggered | Result | Measured Latency |
-| :--- | :--- | :--- | :--- |
-| Clean public question | None | Allowed | ~1.2 ms |
-| OpenRouter / Otari / AWS API key | Tier 1 (Regex + Luhn) | Blocked locally | ~0.2 ms |
-| Email address or invite URL | Tier 1 (Regex) | Blocked locally | ~0.1 ms |
-| `room_code: X9kP2mQ8zL4w` | Tier 2 (Context + Shannon Entropy) | Blocked locally | ~0.8 ms |
-| `"What is the API key policy for Mozilla Otari?"` | None (zero false positive) | Allowed | ~0.6 ms |
-| Hallucinated numeric claim (`day 99`) | Evidence Audit | Flagged `partial` | <0.5 ms |
-
-## Run Tests
+## Run Tests & Benchmarks
 
 ```bash
-npm test
+npm test   # Runs all 8 test suites (firewall, guarded fetch, evidence audit, ES256 passport)
+npm run bench  # Runs 1,000-iteration latency benchmark
 ```
+
+## Live Interactive Playground
+
+Try all three modules live in the browser (zero install) via `/playground.html` on the deployed Array Guide site.
+
+## License
+
+MIT — free to copy, vendor, or extend in any Open Agentic Web site.

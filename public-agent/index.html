@@ -7,6 +7,7 @@
     <button type="button" class="nav-tab" role="tab" aria-selected="false" data-tab="overview">Overview</button>
     <button type="button" class="nav-tab" role="tab" aria-selected="false" data-tab="room">Private Room</button>
     <button type="button" class="nav-tab" role="tab" aria-selected="false" data-tab="inspector">Trust Inspector</button>
+    <a class="nav-tab" href="./playground.html">Guard Playground ↗</a>
   </nav>
 </header>
 <main>
@@ -21,8 +22,8 @@
     <div class="timeline-strip card" aria-label="Public disclosure timeline comparison">
       <div class="tl-head"><span class="eyebrow">DD-001 TIMELINE</span><span class="tl-gap">15-day public conflict</span></div>
       <div class="tl-bars">
-        <div class="tl-row"><span>Maintainer target</span><div class="tl-track"><div class="tl-bar target" style="width:50%">Day 45</div></div></div>
-        <div class="tl-row"><span>Fund C vendor tests</span><div class="tl-track"><div class="tl-bar ready" style="width:66.7%">Day 60</div></div></div>
+        <div class="tl-row"><span>Maintainer target</span><div class="tl-track"><div class="tl-bar target">Day 45</div></div></div>
+        <div class="tl-row"><span>Fund C vendor tests</span><div class="tl-track"><div class="tl-bar ready">Day 60</div></div></div>
       </div>
       <small class="muted">Relative exercise days (1–90). Actual desk schedules never enter this public assistant.</small>
     </div>
@@ -32,6 +33,7 @@
         <div class="row wrap-row">
           <button type="button" class="primary" id="guide">Guided Demo →</button>
           <button type="button" class="secondary" id="testGuard">Test secret block</button>
+          <button type="button" class="secondary" data-jump="room" id="heroSandbox">60s Proof Sandbox →</button>
           <span class="pill-badge" id="guardBadge">3-Tier Guard · Ready</span>
         </div>
         <p class="muted">Scripted walkthrough · No key needed. Runs cross-origin discovery with explicit consent.</p>
@@ -138,13 +140,30 @@
         </div>
         <span class="pill-badge" id="sandboxStatus">WebCrypto P-256 · Ready</span>
       </div>
-      <p>Run an instant browser-local two-desk proof without opening multiple tabs. Bank A and Fund C commit to private availability windows with salted SHA-256 hashes, compute the earliest common readiness day, and sign the redacted receipt with ECDSA P-256—raw schedules never appear in the output.</p>
+      <p>Run an instant browser-local two-desk proof without opening multiple tabs (instant WebCrypto preview alongside the full Groth16/BFV/Z3 Private Room below). Bank A and Fund C commit to private availability windows with salted SHA-256 hashes, compute the earliest common readiness day, and sign the redacted receipt with ECDSA P-256—raw schedules never appear in the output.</p>
       <div class="grid-2">
-        <div class="mini-card"><strong>Bank A Desk (Isolated Vault)</strong><p class="muted">Private window kept local: Days 42–65 · Security lead approval required.</p></div>
-        <div class="mini-card"><strong>Fund C Desk (Isolated Vault)</strong><p class="muted">Private window kept local: Days 60–75 · Vendor testing through day 60.</p></div>
+        <div class="mini-card stack">
+          <strong>Bank A Desk (Isolated Vault)</strong>
+          <p class="muted">Security lead approval required. Private window kept local:</p>
+          <div class="range-row">
+            <label>From day <input type="number" id="bankMin" min="1" max="90" value="42"></label>
+            <label>To day <input type="number" id="bankMax" min="1" max="90" value="65"></label>
+          </div>
+        </div>
+        <div class="mini-card stack">
+          <strong>Fund C Desk (Isolated Vault)</strong>
+          <p class="muted">Vendor testing through readiness. Private window kept local:</p>
+          <div class="range-row">
+            <label>From day <input type="number" id="fundMin" min="1" max="90" value="60"></label>
+            <label>To day <input type="number" id="fundMax" min="1" max="90" value="75"></label>
+          </div>
+        </div>
       </div>
-      <div class="buttons">
+      <div class="buttons wrap-row">
         <button type="button" class="primary" id="runSandbox">Run 60s split-pane proof →</button>
+        <button type="button" class="secondary" id="presetOverlap">Preset: Overlap (Day 60)</button>
+        <button type="button" class="secondary" id="presetConflict">Preset: Conflict (No Overlap)</button>
+        <button type="button" class="secondary" id="downloadReceipt" hidden>Download signed receipt (.json)</button>
       </div>
       <pre class="json-box" id="sandboxReceipt" hidden></pre>
     </div>
@@ -189,12 +208,14 @@
           </ul>
         </article>
         <article class="card stack">
-          <small class="eyebrow">DISCOVERY ENDPOINTS</small>
+          <small class="eyebrow">DISCOVERY ENDPOINTS &amp; CRYPTOGRAPHIC PASSPORT</small>
           <h2>Published OAWC Artifacts</h2>
+          <span class="pill-badge" id="passportBadge">ES256 Passport · Open tab to verify</span>
           <div class="chip-row">
             <a class="chip-btn" href="/agent-manifest.json" target="_blank" rel="noopener noreferrer">agent-manifest.json ↗</a>
             <a class="chip-btn" href="/.well-known/agentic-web.json" target="_blank" rel="noopener noreferrer">.well-known/agentic-web.json ↗</a>
             <a class="chip-btn" href="/.well-known/agent-passport.json" target="_blank" rel="noopener noreferrer">.well-known/agent-passport.json ↗</a>
+            <a class="chip-btn" href="./playground.html">Open oawc-browser-guard Playground ↗</a>
           </div>
           <pre class="json-box" id="manifestDump">Open this tab to load the live published manifest…</pre>
         </article>
